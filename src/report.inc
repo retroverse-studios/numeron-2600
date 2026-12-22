@@ -1,6 +1,7 @@
 ; report.inc: what comes after the answer. The kit's room 1.
 ;
-; The menu keeps the giant number on show, with three choices under it. The
+; The menu keeps the giant number on show, with its choices under it. The first
+; two are the same reading in two voices, tools/fortune.py and tools/dry.py. The
 ; reading has three cards, LIGHT, TRUTH and SHADOW, of two pages each. Down
 ; and up turn the pages, and run on from card to card; left and right change
 ; the card. The words are packed: tools/fortune.py. For two people, match.inc
@@ -18,9 +19,10 @@ rlh     = term                  ; and its right half is next
 rbl     = term+1                ; the reading's line to draw next, 0-5. 6: none
 rbs     = term+2                ; 0 unpack it, 1 its left half, 2 its right
 rm      = term+3                ; columns of the middle line still to draw
-rsel    = ti                    ; the menu's choice, 0-4. Four show at a time
+rsel    = ti                    ; the menu's choice, 0-5. Four show at a time
 rcard   = field                 ; 0 light, 1 truth, 2 shadow, 3 the two of you, 4-6 a name
 rpage   = rep                   ; 0 or 1
+rdry    = both                  ; 1: your own reading is the dry one. A pair and a name need `both`, but not then
 buf     = target                ; 24 bytes, to du: a line of the reading, unpacked
         IF buf + 24 > dg
             ECHO "the line's buffer runs into dg"
@@ -142,13 +144,13 @@ Leave   sta state
         and #$20
         beq .up
         inx
-        cpx #5
+        cpx #6
         bcc .set
         ldx #0
         beq .set
 .up     dex
         bpl .set
-        ldx #4
+        ldx #5
 .set    stx rsel
         lda rl
         ora #$1E
@@ -158,7 +160,10 @@ Leave   sta state
         lda #SFX_MOVE
         jmp Play0
 .choose ldx rsel
-        beq .read
+        stx rdry
+        cpx #2
+        bcc .read
+        dex
         dex
         beq .name
         dex
@@ -186,8 +191,9 @@ Leave   sta state
         sta rmode
         lda #SFX_COIN
         jmp Play0
-.read   stx rcard
-        stx rpage
+.read   lda #0
+        sta rcard
+        sta rpage
         lda #SFX_COIN
         ldx #1
 Shut    stx rpend
@@ -606,11 +612,11 @@ RpBig   dec dg
         cmp #4
         bcs .none
 .got    tay
-        lda RpGLo,x
+        lda NGLo,x
         clc
-        adc RpT36,y
+        adc NT36,y
         sta sptr
-        lda RpGHi,x
+        lda NGHi,x
         adc #0
         bne .go
 .none   lda #<Empty36
@@ -619,8 +625,6 @@ RpBig   dec dg
 .go     sta sptr+1
         ldx dg
         jmp NuCol
-
-RpT36   .byte 0, 36, 72, 108
 
 ; FindPage: rsrc to the page's words, and rslice to their slice. Pages come
 ; six to a number; then one to a pair, 1 and 1, 1 and 2, 2 and 2, 1 and 3 and
@@ -638,7 +642,10 @@ FindPage
         adc rcard
         asl
         adc rpage
-        bpl .got
+        ldx rdry
+        beq .got
+        adc #PG_DRY             ; carry is clear
+        bne .got
 .two    bmi .name
         lda rpage
         beq .pair
@@ -844,18 +851,22 @@ RpLine  ldx #0
         lda rmode
         ora rlh                 ; not until the line's right half is drawn
         bne .none
+        jsr Above
+        ldx trow
+        cpx #56
+        beq .first
+        cpx #74
+        bne .none
+        cmp #2
+        beq .none
         ldy #79-77              ; the bottom row of a down arrow
         ldx #0
-        jsr Above
-        beq .last
+        beq .at
+.first  cmp #0
+        beq .none
         ldy #79-59              ; or of an up arrow
         ldx #2
-        lda #56
-        bne .at
-.last   lda #74
-.at     cmp trow
-        bne .none
-        stx bi
+.at     stx bi
         lda #3
         sta bj
 .a      ldx bi

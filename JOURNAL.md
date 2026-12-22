@@ -93,3 +93,12 @@ The model proposed nine coloured bands for NUMERON and twelve for ASTRON, one fo
 - A name's answer shows the name itself, in place of YOUR NAME. A name of more than 12 letters moves along the line. On the keyboard a long name still shows only its end.
 - Two numbers that clash glow red about once a second. The flicker was over seven times a second.
 - An apostrophe, in EACH OTHER'S SENTENCES.
+
+**Build 0.8, the same day.** A second voice. There was room for one more, and the model suggested dry over solemn, as the bigger contrast with the fairground machine. Michael said yes.
+
+- It is a choice on the menu, TELL ME STRAIGHT, under TELL MY FORTUNE. A setting would have been easy to miss.
+- The same 66 pages, cards, planets and colours, told by someone who has read a great many of these. For a five: YOU GET BORED EASILY, SO THIS WILL BE SHORT.
+- The menu now has six choices, and an arrow at each end when there is more that way.
+- About 1K is left for words. The pairs and the names stay in the fairground voice.
+
+**Waiting for Michael.** Is the dry voice funny, and which pages are not?

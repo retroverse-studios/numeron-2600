@@ -4,14 +4,14 @@ Some people in the Atari 2600 scene would rather not play or support work made w
 
 ## Where the project is
 
-Build 0.7, made on 2026-12-22: the title screen, the date, the sums, the Life Path number, a menu, the fortunes, two people compared, and the numbers in a name.
+Build 0.8, made on 2026-12-22: the title screen, the date, the sums, the Life Path number, a menu, the fortunes in two voices, two people compared, and the numbers in a name.
 
 ## What generative AI models did
 
 - **Design.** Wrote the brief, the journal and the README. Proposed the nine coloured bands, the digits collapsing on screen, the three readings on the joystick, and building this cartridge before ASTRON.
 
 - **Code.** Wrote the program in assembly, and the Python that makes its pictures and words. The display and copying routines come from our *Many Worlds* and the studio's lab kit, which were also written with generative AI models.
-- **Words.** Wrote the 66 pages of fortunes for one person, 78 more for two, and 38 for names. What each number is said to mean, with its tarot card, planet and colour, comes from our NUMERON app, whose text was also written with generative AI models.
+- **Words.** Wrote the 66 pages of fortunes for one person, the same number again in a drier voice, 78 more for two, and 38 for names. What each number is said to mean, with its tarot card, planet and colour, comes from our NUMERON app, whose text was also written with generative AI models.
 - **Art and sound.** Drew the title screen, the giant digits and the lettering as shapes in a script, and chose the colours and sounds.
 - **Tests.** Wrote the checks described below.
 

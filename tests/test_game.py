@@ -1,7 +1,7 @@
 """Check the cartridge against tools/model.py.
 
     python3 tests/test_game.py        (after make)
-    python3 tests/test_game.py names  (or dates, or pairs: one part, two workers)
+    python3 tests/test_game.py names  (or dates, or pairs: one part, two workers, or JOBS=n)
 
 Drives the ROM with the joystick in the kit's cycle-exact 6507. Dates are
 entered as a player would, some of them at the ends of months and years, and
@@ -28,6 +28,7 @@ from data import MED, MONTHS, SPECIAL, giant, logo, med, special  # noqa: E402
 from font import G, uncells                     # noqa: E402
 from model import MASTERS, SYSTEMS, letters, life_path, name_numbers, value                     # noqa: E402
 import title                                   # noqa: E402
+from dry import DRY                             # noqa: E402
 from fortune import CARDS, FORTUNE, NUMBERS, wrap  # noqa: E402
 from names import NAME_CARDS, NAME_NUMBERS, name_page  # noqa: E402
 from pairs import PAIRS, TOGETHER, together, verdict  # noqa: E402
@@ -164,13 +165,15 @@ def turned(g):
     return 999
 
 
-MENU = ["TELL MY FORTUNE", "NUMBERS IN MY NAME", "MATCH WITH A FRIEND", "SEE THE SUMS AGAIN", "SOMEONE ELSE'S TURN"]
+MENU = ["TELL MY FORTUNE", "TELL ME STRAIGHT", "NUMBERS IN MY NAME", "MATCH WITH A FRIEND", "SEE THE SUMS AGAIN", "SOMEONE ELSE'S TURN"]
 
 
 def four(top=0):
     """The four choices on show, with an arrow where there is another."""
     out = MENU[top:top + 4]
-    return out[:3] + [out[3] + " dn"] if top == 0 else [out[0] + "up"] + out[1:]
+    up = {1: "TELL ME STRAIGHT  up", 2: "NUMBERS IN MY NAMEup"}
+    dn = {0: "MATCH WITH A FRIENDdn", 1: "SEE THE SUMS AGAIN dn"}
+    return [up.get(top, out[0])] + out[1:3] + [dn.get(top, out[3])]
 
 
 def menu_and_reading(g, n, y, m, d):
@@ -186,9 +189,9 @@ def menu_and_reading(g, n, y, m, d):
         expect(f"{what} reads {got}", got == ["WHAT NEXT?"] + four(top)
                and g.big() == blank_big(n) and g.middle() == " LIFE  PATH ")
 
-    def at_page(card, page):
+    def at_page(card, page, voice=FORTUNE):
         lines = [g.small(r) for r in range(20, 56, 6)]
-        expect(f"{CARDS[card]} {page + 1} reads {lines}", lines == wrap(FORTUNE[n][card][page])
+        expect(f"{CARDS[card]} {page + 1} reads {lines}", lines == wrap(voice[n][card][page])
                and g.middle().strip() == CARDS[card].replace("O", "0") and g.small(62) == f"PAGE {page + 1} OF 2"
                and g.small(56) == "" and g.small(68) == "UP, DOWN  TURN PAGE" and g.small(74) == "LEFT, RIGHT  NEXT CARD")
 
@@ -219,9 +222,20 @@ def menu_and_reading(g, n, y, m, d):
     g.press(fire=True)
     turned(g)
     at_menu("the menu after the reading")
-    g.press("D")
-    g.press("D")
-    g.press("D")
+    g.press("D")                                # the other voice
+    g.press(fire=True)
+    for c, p in order:
+        turned(g)
+        at_page(c, p, DRY)
+        g.press("D")
+    turned(g)
+    g.press(fire=True)
+    turned(g)
+    at_menu("the menu after the dry reading")
+    for _ in range(3):
+        g.press("D")
+    g.frames(6)
+    at_menu("the menu's middle", 1)
     g.press(fire=True)
     for _ in range(12):
         g.press(fire=True)
@@ -237,7 +251,7 @@ def menu_and_reading(g, n, y, m, d):
     at_menu("the menu after the sums again")
     g.press("U")
     g.frames(6)
-    at_menu("the menu's end", 1)
+    at_menu("the menu's end", 2)
     g.press(fire=True)
     g.frames(60)
     expect("the last choice does not go to the title", g.z("room") == 2 and g.z("iris") == 9 and g.small(68) in title.SAY)
@@ -330,6 +344,7 @@ def couples(job):
     ok = answer(first)
     g.press(fire=True)
     g.frames(20)
+    g.press("D")
     g.press("D")
     g.press("D")
     g.press(fire=True)
@@ -440,6 +455,7 @@ def friend_ways(how):
         g.frames(20)
         g.press("D")
         g.press("D")
+        g.press("D")
         g.press(fire=True)
         g.settle()
         hint = g.small(0) == "WHEN WERE THEY BORN?" and g.small(74) == "HOLD FIRE  GO BACK"
@@ -497,6 +513,7 @@ def left_alone(where):
         g.press(fire=True)
         g.frames(20)
         if where == "friend":
+            g.press("D")
             g.press("D")
             g.press("D")
             g.press(fire=True)
@@ -562,6 +579,7 @@ def to_names(g):
     g.settle()
     g.press(fire=True)
     g.frames(20)
+    g.press("D")
     g.press("D")
     g.press(fire=True)
     still(g)
@@ -824,6 +842,7 @@ def ways_back(g, out, places):
                 g.frame(fire=True)
             g.frames(30)
             clean = clean and g.z("room") == 1 and [g.small(r) for r in (56, 62, 68, 74)] == four() and g.middle() == " LIFE  PATH "
+            g.press("D")
             g.press("D")                        # the name is still there, and can be added to
             g.press(fire=True)
             still(g)
@@ -951,7 +970,7 @@ if __name__ == "__main__":
     results, frames, longest = [], [], 0
     if "dates" not in parts:
         jobs = []
-    with ProcessPoolExecutor(max_workers=2 if sys.argv[1:] else max(1, (os.cpu_count() or 2) - 2)) as ex:
+    with ProcessPoolExecutor(max_workers=int(os.environ.get("JOBS", 2)) if sys.argv[1:] else max(1, (os.cpu_count() or 2) - 2)) as ex:
         others = [ex.submit(controls)] if "dates" in parts else []
         if "pairs" in parts:
             others += [ex.submit(friend_ways, how) for how in ("hold", "reset", "select")]

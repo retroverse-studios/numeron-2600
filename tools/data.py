@@ -15,6 +15,7 @@ import math, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from font import G as SMALL, cells  # noqa: E402
+from dry import DRY  # noqa: E402
 from fortune import CARDS, NUMBERS, pack, pages, wrap  # noqa: E402
 from names import name_pages  # noqa: E402
 from model import CHALDEAN  # noqa: E402
@@ -107,10 +108,10 @@ WORDS = [
 
 # The menu's and the reading's, all centred.
 RWORDS = [("NONE", ""), ("CHOOSE", "WHAT NEXT?"),
-          ("MENU1", "TELL MY FORTUNE"), ("MENU2", "NUMBERS IN MY NAME"),
-          ("MENU3", "MATCH WITH A FRIEND"), ("MENU4", "SEE THE SUMS AGAIN"), ("MENU5", "SOMEONE ELSE'S TURN"),
-          ("HOW", "UP, DOWN, THEN FIRE"), ("PAIR", "THE TWO OF YOU"), ("MADD", "YOU AND YOUR FRIEND"),
-          ("MTOP1", "BEHOLD! THE NUMBER FOR"), ("MTOP2", "GOLD YOU, BLUE FRIEND"), ("MTOP3", "UP, DOWN, THEN FIRE"),
+          ("MENU1", "TELL MY FORTUNE"), ("MENU2", "TELL ME STRAIGHT"), ("MENU3", "NUMBERS IN MY NAME"),
+          ("MENU4", "MATCH WITH A FRIEND"), ("MENU5", "SEE THE SUMS AGAIN"), ("MENU6", "SOMEONE ELSE'S TURN"),
+          ("PAIR", "THE TWO OF YOU"), ("MADD", "YOU AND YOUR FRIEND"),
+          ("MTOP1", "BEHOLD! THE NUMBER FOR"), ("MTOP2", "GOLD YOU, BLUE FRIEND"), ("HOW", "UP, DOWN, THEN FIRE"),
           ("SAME", "TWO OF A KIND!"), ("CLASH", "THESE NUMBERS CLASH"), ("NEITHER", "NO CLASH HERE"),
           ("MMENU1", "TELL OUR FORTUNE"), ("MMENU2", "ANOTHER FRIEND"), ("MMENU3", "BACK TO ME"),
           ("PAGE1", "PAGE 1 OF 2"), ("PAGE2", "PAGE 2 OF 2"), ("HELP1", "UP, DOWN  TURN PAGE"), ("HELP2", "LEFT, RIGHT  NEXT CARD"),
@@ -176,6 +177,9 @@ def report(out):
     ps += [wrap(TOGETHER[n]) for n in TOGETHER_NUMBERS]
     pg_name = len(ps)
     ps += [wrap(x) for x in name_pages()]
+    pg_dry = len(ps)
+    ps += pages(DRY)
+    assert len(ps) <= 256, "a page's number is a byte"
     pairs, packed = pack([cells(x) for p in ps for x in p])
     where, slices = [], [[0] * 3 * len(ps)]             # the first slice starts with where every page is
     for i in range(len(ps)):
@@ -185,25 +189,33 @@ def report(out):
         where.append((len(slices) - 1, len(slices[-1])))
         slices[-1] += page
     at = [0xF000 + o for _, o in where]
-    with open(os.path.join(out, "fortune.inc"), "w") as f:
-        f.write(f"; made by tools/data.py from tools/fortune.py. Do not edit.\nFORTUNE_SLICES = {len(slices)}\n")
-        for i, s in enumerate(slices):
-            f.write(f"        org (SL_FORTUNE + {i}) * $800\n        rorg $F000\n")
+    assert len(slices) <= 7, f"the fortunes need {len(slices)} slices"
+    print("the fortunes:", (7 - len(slices)) * 2048 + 2048 - len(slices[-1]), "bytes free")
+    slices += [[]] * (7 - len(slices))
+
+    def slice_(i):                      # five before the name's two slices, and two after
+        return f"SL_FORTUNE+{i}" if i < 5 else f"SL_MORE+{i - 5}"
+    for i, s in enumerate(slices):
+        with open(os.path.join(out, "fortune.inc" if i < 5 else "fortune_more.inc"), "w" if i in (0, 5) else "a") as f:
+            if i in (0, 5):
+                f.write("; made by tools/data.py from tools/fortune.py, pairs.py, names.py and dry.py. Do not edit.\n")
+            f.write(f"        org ({slice_(i)}) * $800\n        rorg $F000\n")
             if i == 0:
                 for name, vals in (("PageLo", [a & 255 for a in at]), ("PageHi", [a >> 8 for a in at])):
                     f.write(name + "\n")
                     bytes_(f, vals)
                 f.write("PageSl\n")
                 for k in range(0, len(ps), 12):
-                    f.write("        .byte " + ",".join(f"SL_FORTUNE+{s}" for s, _ in where[k:k + 12]) + "\n")
+                    f.write("        .byte " + ",".join(slice_(s) for s, _ in where[k:k + 12]) + "\n")
                 s = s[3 * len(ps):]
             bytes_(f, s)
+            if i > 4:
+                f.write("        ds $F800 - *, $FF\n")
     with open(os.path.join(out, "report_tables.inc"), "w") as f:
         f.write("; made by tools/data.py. Do not edit.\n")
         for i, (name, _) in enumerate(RWORDS):
             f.write(f"R_{name} = {i}\n")
-        f.write(f"PG_PAIRS = {pg_pairs}\nPG_TOGETHER = {pg_together}\nPG_NAME = {pg_name}\n")
-        table_(f, "RpG", [f"Giant+{d * 4 * H}" for d in range(10)])
+        f.write(f"PG_PAIRS = {pg_pairs}\nPG_TOGETHER = {pg_together}\nPG_NAME = {pg_name}\nPG_DRY = {pg_dry}\n")
         tiles = " LIFE  PATH " + "".join(c.center(12) for c in CARDS + ("YOU TWO",))
         tiles += "  NAME =     HEART =      FACE =    "
         f.write("Tile\n")

@@ -19,7 +19,8 @@ SL_TITLE        = 4             ; room 2: the title screen
 SL_MATCH        = 5             ; room 3: two people compared
 SL_NAME         = 11            ; room 4: the numbers in a name,
 SL_NAME2        = 12            ; and room 5
-SL_FORTUNE      = 6             ; and the reading's words, from here on
+SL_FORTUNE      = 6             ; and the reading's words, from here to slice 10,
+SL_MORE         = 13            ; and in 13 and 14
 
 KIT_SCANLINES   = 1             ; a picture that does not flicker
 KIT_NO_MULTIPLY = 1
@@ -75,10 +76,6 @@ ZPEND
 
         include "fortune.inc"   ; its own slices
 
-        IF SL_FORTUNE + FORTUNE_SLICES > SL_NAME
-            ECHO "the fortunes run into the name's slice"
-            ERR
-        ENDIF
         org SL_NAME * $800
         rorg $F000
         include "name.inc"
@@ -89,9 +86,7 @@ ZPEND
         include "name_sum.inc"
         ECHO "slice 12, its sum:", [$F800 - *]d, "bytes free"
 
-        org (SL_NAME2 + 1) * $800
-        rorg $F000
-        ds (SLICES - 2 - SL_NAME2) * $800, $FF
+        include "fortune_more.inc"
 
         SUBROUTINE              ; the kit's local labels start afresh
         include "kit_fixed.inc"

@@ -171,7 +171,7 @@ MtInput lda btnNew
         bne .none
         ldx mtop
         inx
-        cpx #R_MTOP3+1
+        cpx #R_HOW+1
         bcc .t
         ldx #R_MTOP1
 .t      stx mtop

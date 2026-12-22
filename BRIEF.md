@@ -47,7 +47,7 @@ Michael's idea, 2026-12-22: a carnival fortune teller. Built the same day: the m
 
 Built 2026-12-22 for the Life Path: eleven numbers (33 cannot come from a date) by three cards by two pages of six lines, 66 pages in the voice of a fairground fortune machine. They are in `tools/fortune.py`. With the 78 pages for two people they pack to about 8K of the 32K.
 
-Michael would like more than one voice. A second and a third, solemn and dry, would be under 4K each for one person's readings, and there is room for both. There is not room for the pairs in three voices as well. Since names were built there are two slices left, 4K, which is one more voice and not two.
+Michael would like more than one voice. The dry one was built 2026-12-22, build 0.8: 66 pages in `tools/dry.py`, for one person's number only. Pairs and names stay in the fairground voice. That leaves about 1K for words, so a solemn voice would not fit in 32K.
 
 ## Controls
 
@@ -69,7 +69,7 @@ Michael would like more than one voice. A second and a third, solemn and dry, wo
 4. Two people compared, from two birth dates. Built 2026-12-22, build 0.4. By the app's rules the two Life Paths are added, and three pairs clash by tradition (1 and 8, 4 and 5, 3 and 7). The chart is the app's resonance scope: a wave for each person and one for both. As in the app there is no score. Each of the 66 pairs has a page of its own (`tools/pairs.py`), and so has each number a pair can make.
 5. The name entry, the nine piles, a page each for the name, its vowels and its consonants (`tools/names.py`), and the five systems side by side. Built 2026-12-22, build 0.5.
 6. Finding your way about: back from a friend to yourself, a name that is not lost, and the title for each new person. Built 2026-12-22, build 0.6. The audit's small things followed in build 0.7.
-7. The other voices.
+7. A second voice, dry. Built 2026-12-22, build 0.8.
 8. Manual, web page. The title screen was built early, 2026-12-22.
 
 ASTRON would reuse the date entry, the bands and the reading screen: see `ideas/astron-2600.md` in the studio folder.
