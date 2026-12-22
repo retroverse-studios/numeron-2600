@@ -507,7 +507,7 @@ RpUnits lda rm
         jmp RpUnits
 .lines  lda rl
         beq .out
-        TIME_LEFT LINE_TICKS
+        TIME_LEFT LINE_TICKS+5
         bcc .out
         jsr RpLine
         jmp RpUnits
@@ -805,10 +805,20 @@ RpLine  ldx #0
         bne .words
 .p      clc
         adc rpage
-.words  tay
-        lda RWordLo,y
+.words  sta tptr                ; 24 characters each, from RWords
+        ldy #0
+        sty tptr+1
+        asl
+        adc tptr                ; 117 at most, so the carry is clear, and stays so
+        asl
+        asl
+        rol tptr+1
+        asl
+        rol tptr+1
+        adc #<RWords
         sta tptr
-        lda RWordHi,y
+        lda tptr+1
+        adc #>RWords
         sta tptr+1
         lda #SL_WORDS
         sta dslice
@@ -829,7 +839,36 @@ RpLine  ldx #0
         beq .h
 .left   lda #12
 .h      sta rlh
-        jmp NuStr
+        jsr NuStr
+; An arrow at the end of the menu's first or last line, if there is more that way.
+        lda rmode
+        ora rlh                 ; not until the line's right half is drawn
+        bne .none
+        ldy #79-77              ; the bottom row of a down arrow
+        ldx #0
+        jsr Above
+        beq .last
+        ldy #79-59              ; or of an up arrow
+        ldx #2
+        lda #56
+        bne .at
+.last   lda #74
+.at     cmp trow
+        bne .none
+        stx bi
+        lda #3
+        sta bj
+.a      ldx bi
+        lda Arrow,x
+        ldx #11
+        jsr NuPut
+        inc bi
+        iny
+        dec bj
+        bne .a
+.none   rts
+
+Arrow   .byte $10, $38, $7C, $38, $10
 
 RpRow   .byte 0, 56, 62, 68, 74
 RpClr   .byte $FE, $FD, $FB, $F7, $EF

@@ -879,7 +879,11 @@ MidChar lda state
         bne .blank
         lda #M_EQ
         rts
-.end    lda LifePath,x
+.end    lda first               ; whose answer is it?
+        bne .friend
+        lda LifePath,x
+        rts
+.friend lda Friend,x
         rts
 .date   cpx #3
         bcs .mon

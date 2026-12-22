@@ -33,6 +33,9 @@ from names import NAME_CARDS, NAME_NUMBERS, name_page  # noqa: E402
 from pairs import PAIRS, TOGETHER, together, verdict  # noqa: E402
 
 GLYPH = {tuple(rows): ch for ch, rows in G.items()}
+# The menu's arrows, down and up, each two cells: read as dn and up.
+GLYPH.update({("....", ".###", "..##", "...#", "...."): "d", ("....", "##..", "#...", "....", "...."): "n",
+              ("....", "...#", "..##", ".###", "...."): "u", ("....", "....", "#...", "##..", "...."): "p"})
 MEDIUM = {tuple(map(tuple, med(ch))): ch for ch in reversed(MED)}     # reversed: 0 and O are one shape, read as 0
 ROM, SYM = (os.path.join(ROOT, "build", "numeron." + e) for e in ("bin", "sym"))
 LABELS = ("DAY", "MONTH", "YEAR", "ADD UP")
@@ -164,6 +167,12 @@ def turned(g):
 MENU = ["TELL MY FORTUNE", "NUMBERS IN MY NAME", "MATCH WITH A FRIEND", "SEE THE SUMS AGAIN", "SOMEONE ELSE'S TURN"]
 
 
+def four(top=0):
+    """The four choices on show, with an arrow where there is another."""
+    out = MENU[top:top + 4]
+    return out[:3] + [out[3] + " dn"] if top == 0 else [out[0] + "up"] + out[1:]
+
+
 def menu_and_reading(g, n, y, m, d):
     """From the answer: the menu, all six pages, the sums again, then the title for whoever is next."""
     wrong = []
@@ -174,7 +183,7 @@ def menu_and_reading(g, n, y, m, d):
 
     def at_menu(what, top=0):
         got = [g.small(r) for r in (0, 56, 62, 68, 74)]
-        expect(f"{what} reads {got}", got == ["WHAT NEXT?"] + MENU[top:top + 4]
+        expect(f"{what} reads {got}", got == ["WHAT NEXT?"] + four(top)
                and g.big() == blank_big(n) and g.middle() == " LIFE  PATH ")
 
     def at_page(card, page):
@@ -331,6 +340,8 @@ def couples(job):
             wrong.append("the friend's date is not asked for")
         if not answer(n):
             wrong.append("the friend's number")
+        if g.middle() != "Y0UR FRIEND ":
+            wrong.append(f"the friend's answer reads {g.middle()!r}")
         g.press(fire=True)
         steps, sums = together(first, n), []
         for f in range(1500):
@@ -364,6 +375,14 @@ def couples(job):
             if [g.small(r) for r in (56, 62, 68, 74)] != [verdict(first, n), "TELL OUR FORTUNE", "ANOTHER FRIEND", "BACK TO ME"]:
                 wrong.append(what + ": the lines")
         menu("the chart's screen")
+        if verdict(first, n) == "THESE NUMBERS CLASH":
+            seen = []
+            for _ in range(128):
+                g.frame()
+                seen.append(g.z("zc", 12))
+            turns = sum(a != b for a, b in zip(seen, seen[1:]))
+            if not (4 <= turns <= 8 and {c >> 4 for c in seen} == {4}):
+                wrong.append(f"the red changes {turns} times in two seconds")
         g.press(fire=True)
         turned(g)
         pages = [wrap(PAIRS[min(first, n), max(first, n)]), wrap(TOGETHER[end])]
@@ -401,7 +420,7 @@ def couples(job):
 def mine(g, n, date):
     """Is this the first person's own menu, with their number, and their date kept for later?"""
     y, m, d = date
-    return g.z("room") == 1 and not g.z("first") and g.z("total") == n and [g.small(r) for r in (56, 62, 68, 74)] == MENU[:4] \
+    return g.z("room") == 1 and not g.z("first") and g.z("total") == n and [g.small(r) for r in (56, 62, 68, 74)] == four() \
         and g.big() == blank_big(n) and g.middle() == " LIFE  PATH " and (g.z("yr") + 1900, g.z("mon"), g.z("day"), g.z("eday")) == (y, m, d, d)
 
 
@@ -580,6 +599,13 @@ def seen_as(text):
     return text.replace("O", "0")
 
 
+def along(name, at):
+    """What the answer shows of a name: all of it in the middle, or 12 letters of a longer one."""
+    if len(name) <= 12:
+        return seen_as((" " * ((12 - len(name)) // 2) + name).ljust(12))
+    return seen_as(((name + "   ") * 2)[at:at + 12])
+
+
 def keyboard(lit):
     """The 36 rows of keys, with key lit in reverse."""
     out = [[False] * 96 for _ in range(36)]
@@ -664,8 +690,17 @@ def names(job):
         def answer(what):
             got = [g.small(r) for r in (56, 62, 68, 74)]
             expect(f"{what}: {got}", got == ["WHAT DOES IT SAY?", "FIVE OLD SYSTEMS", "ANOTHER NAME", "GO BACK"]
-                   and g.big() == blank_big(three[0]) and g.middle() == " Y0UR NAME  ")
+                   and g.big() == blank_big(three[0]) and g.middle() == along(name, 0))
         answer("the answer")
+        if len(name) > 12:                      # and it moves along, to its end and round again
+            seen = [along(name, 0)]
+            for _ in range(90 + 16 * (len(name) + 3)):
+                g.frame()
+                if not g.z("term", 1) and g.middle() != seen[-1]:
+                    seen.append(g.middle())
+            want = [along(name, i) for i in range(len(name) + 3)] + [along(name, 0)]
+            want = [w for i, w in enumerate(want) if not i or w != want[i - 1]]
+            expect(f"the name moves along: {seen}", seen == want)
         g.press("D")
         g.press(fire=True)
         still(g, 4)
@@ -695,7 +730,7 @@ def names(job):
             g.press(fire=True)
             turned(g)
             g.frames(10)
-            expect("GO BACK", g.z("room") == 1 and [g.small(r) for r in (56, 62, 68, 74)] == MENU[:4] and g.big() == blank_big(g.z("total")) and g.middle() == " LIFE  PATH ")
+            expect("GO BACK", g.z("room") == 1 and [g.small(r) for r in (56, 62, 68, 74)] == four() and g.big() == blank_big(g.z("total")) and g.middle() == " LIFE  PATH ")
         else:
             g.press("D")
             g.press("D")
@@ -788,7 +823,7 @@ def ways_back(g, out, places):
             for _ in range(65):
                 g.frame(fire=True)
             g.frames(30)
-            clean = clean and g.z("room") == 1 and [g.small(r) for r in (56, 62, 68, 74)] == MENU[:4] and g.middle() == " LIFE  PATH "
+            clean = clean and g.z("room") == 1 and [g.small(r) for r in (56, 62, 68, 74)] == four() and g.middle() == " LIFE  PATH "
             g.press("D")                        # the name is still there, and can be added to
             g.press(fire=True)
             still(g)

@@ -4,7 +4,7 @@ Some people in the Atari 2600 scene would rather not play or support work made w
 
 ## Where the project is
 
-Build 0.6, made on 2026-12-22: the title screen, the date, the sums, the Life Path number, a menu, the fortunes, two people compared, and the numbers in a name.
+Build 0.7, made on 2026-12-22: the title screen, the date, the sums, the Life Path number, a menu, the fortunes, two people compared, and the numbers in a name.
 
 ## What generative AI models did
 

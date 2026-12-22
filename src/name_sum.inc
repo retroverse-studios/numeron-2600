@@ -40,6 +40,7 @@ SumDraw lda nbody
         SUBROUTINE
 Menu    cpx #4
         beq .sys
+        jsr Along
         bit btnNew
         bmi .choose
         lda joyNew
@@ -95,15 +96,59 @@ Menu    cpx #4
 MenuSt  .byte 10, 9, 0, 11
 
 ; ---------------------------------------------------------------- what is due
-; MidText: one of two, the words that end at X of NMidText.
+; Along: a name too long for the middle line moves along it a letter at a
+; time, waiting each time it is back at its start.
         SUBROUTINE
-MidText ldy #11
-.c      lda NMidText,x
-        sta nmid,y
-        dex
-        dey
-        bpl .c
+Along   lda nlen
+        cmp #13
+        bcc .out
+        dec krep
+        bne .out
+        ldx ni
+        inx
+        adc #2                  ; carry is set: three spaces after its end
+        sta bi
+        cpx bi
+        bcc .n
+        ldx #0
+.n      lda #16
+Show    cpx #0
+        bne .w
+        lda #90
+.w      sta krep
+        stx ni
+; the name in the middle line, from letter ni. A short one is in the middle.
+        ldx #0
+.c      txa
+        clc
+        adc ni
+        ldy nlen
+        cpy #13
+        bcc .short
+        sbc nlen                ; past the end and its spaces? Carry is set
+        bcc .back
+        sbc #3
+        bcs .short
+        adc #3
+.back   adc nlen                ; carry is clear
+.short  tay
+        lda #M_BLANK
+        cpy nlen
+        bcs .put
+        stx bi
+        jsr NamePeek
+        ldx bi
+        clc
+        adc #M_A
+        cmp #M_A+27             ; a space
+        bne .put
+        lda #M_BLANK
+.put    sta nmid,x
+        inx
+        cpx #12
+        bne .c
         jmp Mid
+.out    rts
 
 ; 3: dark, to change the picture.
 NShut   lda #0
@@ -190,8 +235,16 @@ NWin    lda #SFX_WIN
 NAnswer ldy #NA_NUMS
         jsr NamePeek
         jsr SetN
-        ldx #11
-        jsr MidText
+        lda #12                 ; a short name starts this far before its first letter
+        sec
+        sbc nlen
+        bcs .s
+        lda #0
+.s      lsr
+        eor #$FF
+        tax
+        inx
+        jsr Show
         lda #$FF
         sta nst
         lda #0
@@ -202,8 +255,12 @@ NAnswer ldy #NA_NUMS
 .scene  jmp Scene
 
 ; 9: the five systems.
-NSys    ldx #23
-        jsr MidText
+NSys    ldx #11
+.t      lda NMidText,x
+        sta nmid,x
+        dex
+        bpl .t
+        jsr Mid
         lda #12
         sta nbody
         lda #$FF

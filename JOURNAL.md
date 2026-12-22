@@ -85,3 +85,11 @@ The model proposed nine coloured bands for NUMERON and twelve for ASTRON, one fo
 - The kit's fixed slice has 2 bytes left.
 
 **Waiting for Michael.** Is two minutes the right wait?
+
+**Build 0.7, the same day.** The small things from the audit. Michael said yes to doing them before another voice.
+
+- An arrow beside the menu shows that there is a fifth choice.
+- The friend's answer says YOUR FRIEND, where it used to look the same as yours.
+- A name's answer shows the name itself, in place of YOUR NAME. A name of more than 12 letters moves along the line. On the keyboard a long name still shows only its end.
+- Two numbers that clash glow red about once a second. The flicker was over seven times a second.
+- An apostrophe, in EACH OTHER'S SENTENCES.

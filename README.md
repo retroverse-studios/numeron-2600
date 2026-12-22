@@ -4,7 +4,7 @@ A numerology toy for the **Atari 2600**. Enter a birth date and a name, watch th
 
 The sums are real. The meaning belongs to the tradition, and nothing here predicts anything.
 
-**Status, 2026-12-22:** build 0.6. A tin fortune teller takes your coin. The cartridge asks for a birth date, adds the digits up on screen, gives the Life Path number, and tells your fortune: three cards of two pages for each number. It can match you with a friend. It can also add up your name, letter by letter, tell a fortune from that, and compare five old systems.
+**Status, 2026-12-22:** build 0.7. A tin fortune teller takes your coin. The cartridge asks for a birth date, adds the digits up on screen, gives the Life Path number, and tells your fortune: three cards of two pages for each number. It can match you with a friend. It can also add up your name, letter by letter, tell a fortune from that, and compare five old systems.
 
 ## Play it
 
@@ -13,8 +13,8 @@ The sums are real. The meaning belongs to the tradition, and nothing here predic
 - **The title.** Fire drops a coin in the slot. Leave the cartridge alone for two minutes and the fortune teller comes back for the next person.
 - **The date.** Up and down change the day, the month or the year; hold to go faster. Left and right move between them. Fire goes on.
 - **The sums.** They play by themselves. Fire hurries them. Fire held for a second goes back to the date, as RESET and SELECT do.
-- **The answer.** Fire opens a menu: up and down choose, fire takes the choice. Tell my fortune, numbers in my name, match with a friend, see the sums again, or someone else's turn, which goes back to the title and a new coin. Four show at a time.
-- **A name.** The stick moves over the letters, held to go faster, and fire takes one. DEL rubs out, GAP leaves a space and END adds the name up. Up to 24 letters. Each letter drops on the pile for its number and plays that number's note. Then a menu: what the name, its vowels and its consonants say, five old systems side by side, another name, or go back. Fire held for a second goes back to your menu, and keeps the name.
+- **The answer.** Fire opens a menu: up and down choose, fire takes the choice. Tell my fortune, numbers in my name, match with a friend, see the sums again, or someone else's turn, which goes back to the title and a new coin. Four show at a time, and an arrow points to the fifth.
+- **A name.** The stick moves over the letters, held to go faster, and fire takes one. DEL rubs out, GAP leaves a space and END adds the name up. Up to 24 letters. Each letter drops on the pile for its number and plays that number's note. The answer shows the name, and a long one moves along the line. Then a menu: what the name, its vowels and its consonants say, five old systems side by side, another name, or go back. Fire held for a second goes back to your menu, and keeps the name.
 - **A friend.** Enter their date. The two Life Paths are added up, and each becomes a wave, with a third for the two together. It is not a score. Then a fortune for the pair, another friend, or back to you: your own number and date are kept. Fire held for a second goes back to your menu from anywhere in the match.
 - **The fortune.** Down and up turn the pages and run on from card to card. Left and right change the card: LIGHT, TRUTH or SHADOW. Fire goes back to the menu, and fire held for a second goes back to the date.
 

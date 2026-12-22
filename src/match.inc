@@ -447,9 +447,14 @@ MtColours
         beq .rain
         lsr
         bcc .green
-        lda frame               ; a red flicker if they clash,
-        and #$04
-        ora #$48
+        lda frame               ; a red glow, once a second, if they clash,
+        lsr
+        lsr
+        lsr
+        lsr
+        and #$03
+        tay
+        lda Glow,y
         bne .put
 .green  lda #$CA                ; and green if not
         bne .put
@@ -493,6 +498,7 @@ MtColours
 .s      sta zc+Z_LINE+1,x
 .out    rts
 
+Glow    .byte $46, $48, $4A, $48
 VerdictCol .byte $1E, $4A, $CA
 MtGrad  .byte $04, $04, $06, $06, $08, $08, $0A, $0C, $0E, $0E, $0C, $0A, $08, $08, $06, $06, $04, $04
 

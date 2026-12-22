@@ -100,7 +100,7 @@ BIG = {
 WORDS = [
     ("BLANK", "", 0), ("BORN", "WHEN WERE YOU BORN?", 0), ("THEY", "WHEN WERE THEY BORN?", 0),
     ("HDAY", "THE DAY", 0), ("HMONTH", "THE MONTH", 0), ("HYEAR", "THE YEAR", 0), ("HALL", "ALL TOGETHER", 0),
-    ("HEND", "BEHOLD! THE", 0), ("HMASTER", "A MASTER NUMBER", 0), ("HAGAIN", "FIRE: GO ON", 0),
+    ("HEND", "BEHOLD!", 0), ("HMASTER", "A MASTER NUMBER", 0), ("HAGAIN", "FIRE: GO ON", 0),
     ("HELP1", "UP, DOWN  CHANGE IT", 0), ("HELP2", "LEFT, RIGHT  MOVE", 0), ("HELP3", "FIRE  GO ON", 0), ("HELP4", "HOLD FIRE  GO BACK", 0),
     ("LDAY", "DAY", 1), ("LMONTH", "MONTH", 1), ("LYEAR", "YEAR", 1), ("LALL", "ADD UP", 1),
 ]
@@ -202,7 +202,6 @@ def report(out):
         f.write("; made by tools/data.py. Do not edit.\n")
         for i, (name, _) in enumerate(RWORDS):
             f.write(f"R_{name} = {i}\n")
-        table_(f, "RWord", [f"RWords+{i * 24}" for i in range(len(RWORDS))])
         f.write(f"PG_PAIRS = {pg_pairs}\nPG_TOGETHER = {pg_together}\nPG_NAME = {pg_name}\n")
         table_(f, "RpG", [f"Giant+{d * 4 * H}" for d in range(10)])
         tiles = " LIFE  PATH " + "".join(c.center(12) for c in CARDS + ("YOU TWO",))
@@ -262,8 +261,7 @@ def name_tables(out):
         for text in ("PYTHAGOREAN", "CHALDEAN...", "KABBALISTIC", "LO SHU.....", "ABJAD......"):
             bytes_(f, [ord(c) for c in text])
         f.write("NMidText\n")
-        for text in (" YOUR NAME  ", "FIVE SYSTEMS"):
-            bytes_(f, [MED_ORDER.index(c) for c in text])
+        bytes_(f, [MED_ORDER.index(c) for c in "FIVE SYSTEMS"])
     with open(os.path.join(out, "name_far.inc"), "w") as f:
         f.write("; made by tools/data.py. Do not edit.\nNFarWords\n")
         for x in NWORDS[far:]:
@@ -369,6 +367,8 @@ def main(out):
             bytes_(f, [MED_ORDER.index(c) for c in m])
         f.write("LifePath\n")
         bytes_(f, [MED_ORDER.index(c) for c in " LIFE  PATH "])
+        f.write("Friend\n")
+        bytes_(f, [MED_ORDER.index(c) for c in "YOUR FRIEND "])
 
 
 def sheet(path):

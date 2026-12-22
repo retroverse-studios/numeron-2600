@@ -68,7 +68,7 @@ Michael would like more than one voice. A second and a third, solemn and dry, wo
 3. The menu and the readings, a page at a time. Built 2026-12-22, build 0.2.
 4. Two people compared, from two birth dates. Built 2026-12-22, build 0.4. By the app's rules the two Life Paths are added, and three pairs clash by tradition (1 and 8, 4 and 5, 3 and 7). The chart is the app's resonance scope: a wave for each person and one for both. As in the app there is no score. Each of the 66 pairs has a page of its own (`tools/pairs.py`), and so has each number a pair can make.
 5. The name entry, the nine piles, a page each for the name, its vowels and its consonants (`tools/names.py`), and the five systems side by side. Built 2026-12-22, build 0.5.
-6. Finding your way about: back from a friend to yourself, a name that is not lost, and the title for each new person. Built 2026-12-22, build 0.6.
+6. Finding your way about: back from a friend to yourself, a name that is not lost, and the title for each new person. Built 2026-12-22, build 0.6. The audit's small things followed in build 0.7.
 7. The other voices.
 8. Manual, web page. The title screen was built early, 2026-12-22.
 
