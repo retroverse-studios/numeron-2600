@@ -41,6 +41,10 @@ The final reduction stops at the master numbers 11, 22 and 33. A Life Path adds 
 
 Format: 3E, as in *Many Worlds*, with no processor in the cartridge.
 
+## The title screen
+
+Michael's idea, 2026-12-22: a carnival fortune teller. *Proposed:* the machine itself, a tin fortune teller in a glass booth, with NUMERON on the sign above, two hands over a crystal ball, and the coin slot below. A row can have one colour, so the ball's rows glow with the moving rainbow and light the hands too. Fire drops the coin and goes to the date. Not built.
+
 ## The readings
 
 Built 2026-12-22 for the Life Path: eleven numbers (33 cannot come from a date) by three cards by two pages of six lines, 66 pages in the voice of a fairground fortune machine. They are in `tools/fortune.py`, and pack to 3.6K of the 32K.

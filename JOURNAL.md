@@ -38,3 +38,5 @@ The model proposed nine coloured bands for NUMERON and twelve for ASTRON, one fo
 - The tests found a real fault. For half a frame after the answer the new part drew before it had set itself up, and smudged the picture for most dates.
 
 **Waiting for Michael.** Is the fortune machine funny, and are the pages the right length?
+
+**The title screen.** Michael: "I think the carnival fortune teller will make for a great title screen image, by the way." The model proposed drawing the machine itself: a tin fortune teller in a glass booth, hands over a glowing crystal ball. It is in the brief, not built.
