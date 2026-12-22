@@ -1,0 +1,188 @@
+"""Make the cartridge's pictures and words: build/gen/data.inc and tables.inc.
+
+    python3 tools/data.py OUTFOLDER [SHEET.png]
+
+data.inc is two slices of 2K. The first holds the giant digits (32 dots by 36
+rows) and the opening picture (96 by 36). The second holds the letters of the
+middle line (8 by 10) and every line of small words, 24 cells each. A picture
+is stored a column of 8 dots at a time, bottom row first, as the kernel counts.
+tables.inc has the addresses the game looks up, and the names of the words.
+"""
+import math, os, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from font import cells  # noqa: E402
+
+H = 36
+S = 4                                   # samples a dot when drawing the giant digits
+NIB = 3.2                               # half the width of a stroke, in dots
+
+
+def arc(cx, cy, rx, ry, a, b, n=60):
+    """Points round an ellipse, degrees clockwise from the right."""
+    return [(cx + rx * math.cos(math.radians(a + (b - a) * i / n)),
+             cy + ry * math.sin(math.radians(a + (b - a) * i / n))) for i in range(n + 1)]
+
+
+SIX = [arc(15.5, 22.5, 9, 9, 0, 360), arc(24, 21, 17.5, 17, 180, 262)]
+STROKES = {
+    0: [arc(15.5, 17.5, 9, 13.5, 0, 360)],
+    1: [[(9, 10), (16, 4), (16, 31)], [(9, 31), (23, 31)]],
+    2: [arc(15.5, 12.5, 9, 8.5, 190, 390) + [(7, 31), (25, 31)]],
+    3: [arc(14.5, 11, 8.5, 7, 205, 450), arc(14.5, 23.5, 9.5, 8, 270, 515)],
+    4: [[(20, 31), (20, 4), (6, 23), (26, 23)]],
+    5: [[(24, 4), (9, 4), (8, 16)] + arc(15, 22, 9.5, 9.5, 225, 510)],
+    6: SIX,
+    7: [[(6, 4), (25, 4), (13, 31)]],
+    8: [arc(15.5, 10.5, 7, 6.5, 0, 360), arc(15.5, 24, 9, 7.5, 0, 360)],
+    9: [[(31 - x, 35 - y) for x, y in s] for s in SIX],
+}
+
+
+def giant(d):
+    """Digit d as 36 rows of 32, True where lit."""
+    segs = [(a, b) for s in STROKES[d] for a, b in zip(s, s[1:])]
+
+    def near(x, y):
+        for (x0, y0), (x1, y1) in segs:
+            dx, dy = x1 - x0, y1 - y0
+            n = dx * dx + dy * dy
+            t = 0 if n == 0 else max(0, min(1, ((x - x0) * dx + (y - y0) * dy) / n))
+            if (x - x0 - t * dx) ** 2 + (y - y0 - t * dy) ** 2 <= NIB * NIB:
+                return True
+        return False
+    return [[near(x, y) for x in range(32)] for y in range(H)]
+
+
+# The middle line's letters: 7 dots by 5, each row drawn twice.
+MED = {
+    "0": ".#####. ##...## ##...## ##...## .#####.", "1": "..###.. .####.. ...##.. ...##.. .######",
+    "2": "######. .....## .#####. ##..... #######", "3": "######. .....## ..####. .....## ######.",
+    "4": "##...## ##...## ####### .....## .....##", "5": "####### ##..... ######. .....## ######.",
+    "6": ".#####. ##..... ######. ##...## .#####.", "7": "####### .....## ....##. ...##.. ...##..",
+    "8": ".#####. ##...## .#####. ##...## .#####.", "9": ".#####. ##...## .###### .....## .#####.",
+    " ": "....... ....... ....... ....... .......", "+": "....... ...##.. .###### ...##.. .......",
+    "=": "....... .###### ....... .###### .......", "A": "..###.. .##.##. ##...## ####### ##...##",
+    "B": "######. ##...## ######. ##...## ######.", "C": ".###### ##..... ##..... ##..... .######",
+    "D": "######. ##...## ##...## ##...## ######.", "E": "####### ##..... #####.. ##..... #######",
+    "F": "####### ##..... #####.. ##..... ##.....", "G": ".###### ##..... ##..### ##...## .######",
+    "H": "##...## ##...## ####### ##...## ##...##", "I": ".###### ...##.. ...##.. ...##.. .######",
+    "J": ".....## .....## .....## ##...## .#####.", "L": "##..... ##..... ##..... ##..... #######",
+    "M": "##...## ###.### ##.#.## ##...## ##...##", "N": "##...## ###..## ##.#.## ##..### ##...##",
+    "O": ".#####. ##...## ##...## ##...## .#####.", "P": "######. ##...## ######. ##..... ##.....",
+    "R": "######. ##...## ######. ##..##. ##...##", "S": ".###### ##..... .#####. .....## ######.",
+    "T": ".###### ...##.. ...##.. ...##.. ...##..", "U": "##...## ##...## ##...## ##...## .#####.",
+    "V": "##...## ##...## ##...## .##.##. ..###..", "Y": "##...## .##.##. ..###.. ...##.. ...##..",
+}
+MED_ORDER = "0123456789 +=" + "".join(sorted(c for c in MED if c.isalpha()))
+MONTHS = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split()
+
+# The opening picture's name, 5 by 7.
+BIG = {
+    "N": "#...# ##..# ##..# #.#.# #..## #..## #...#", "U": "#...# #...# #...# #...# #...# #...# .###.",
+    "M": "#...# ##.## #.#.# #.#.# #...# #...# #...#", "E": "##### #.... #.... ####. #.... #.... #####",
+    "R": "####. #...# #...# ####. #.#.. #..#. #...#", "O": ".###. #...# #...# #...# #...# #...# .###.",
+}
+
+# Every line of small words. A label starts at the left; the rest are centred.
+WORDS = [
+    ("BLANK", "", 0), ("BORN", "WHEN WERE YOU BORN?", 0),
+    ("HDAY", "THE DAY", 0), ("HMONTH", "THE MONTH", 0), ("HYEAR", "THE YEAR", 0), ("HALL", "ALL TOGETHER", 0),
+    ("HEND", "THE NUMBER OF YOUR", 0), ("HMASTER", "A MASTER NUMBER", 0), ("HAGAIN", "FIRE: ANOTHER DATE", 0),
+    ("HELP1", "UP, DOWN  CHANGE IT", 0), ("HELP2", "LEFT, RIGHT  MOVE", 0), ("HELP3", "FIRE  GO ON", 0),
+    ("LDAY", "DAY", 1), ("LMONTH", "MONTH", 1), ("LYEAR", "YEAR", 1), ("LALL", "ADD UP", 1),
+]
+
+
+def logo():
+    g = [[False] * 96 for _ in range(H)]
+    for i, ch in enumerate("NUMERON"):
+        for r, row in enumerate(BIG[ch].split()):
+            for c, v in enumerate(row):
+                if v == "#":
+                    for y in range(3):
+                        g[r * 3 + y][7 + i * 12 + c * 2] = g[r * 3 + y][8 + i * 12 + c * 2] = True
+    for i in range(9):
+        for r, row in enumerate(MED[str(i + 1)].split()):
+            for c, v in enumerate(row):
+                if v == "#":
+                    g[25 + r * 2][4 + i * 10 + c] = g[26 + r * 2][4 + i * 10 + c] = True
+    return g
+
+
+def med(ch):
+    return [[c == "#" for c in row + "."] for row in MED[ch].split() for _ in range(2)]
+
+
+def columns(grid):
+    """A picture's bytes: each column of 8 dots, bottom row first."""
+    out = []
+    for x in range(0, len(grid[0]), 8):
+        for row in reversed(grid):
+            out.append(sum(0x80 >> i for i in range(8) if row[x + i]))
+    return out
+
+
+def line(text, left):
+    t = cells(text)
+    assert len(t) <= (8 if left else 24), text
+    return t.ljust(24) if left else (" " * ((24 - len(t)) // 2) + t).ljust(24)
+
+
+def bytes_(f, vals):
+    for i in range(0, len(vals), 16):
+        f.write("        .byte " + ",".join(f"${v:02X}" for v in vals[i:i + 16]) + "\n")
+
+
+def main(out):
+    with open(os.path.join(out, "pics.inc"), "w") as f:
+        f.write("; made by tools/data.py. Do not edit.\nGiant\n")
+        for d in range(10):
+            bytes_(f, columns(giant(d)))
+        f.write("Logo\n")
+        bytes_(f, columns(logo()))
+        f.write("Empty36\n")
+        bytes_(f, [0] * H)
+    with open(os.path.join(out, "words.inc"), "w") as f:
+        f.write("; made by tools/data.py. Do not edit.\nMed\n")
+        for ch in MED_ORDER:
+            bytes_(f, columns(med(ch)))
+        f.write("Words\n")
+        for _, text, left in WORDS:
+            bytes_(f, [ord(c) for c in line(text, left)])
+    with open(os.path.join(out, "tables.inc"), "w") as f:
+        f.write("; made by tools/data.py. Do not edit.\n")
+        for i, (name, _, _) in enumerate(WORDS):
+            f.write(f"W_{name} = {i}\n")
+
+        def table(name, exprs):
+            for half, op in (("Lo", "<"), ("Hi", ">")):
+                f.write(f"{name}{half}\n        .byte " + ",".join(f"{op}({e})" for e in exprs) + "\n")
+        table("Giant", [f"Giant+{d * 4 * H}" for d in range(10)] + ["Empty36"])
+        table("Logo", [f"Logo+{c * H}" for c in range(12)])
+        table("Med", [f"Med+{i * 10}" for i in range(len(MED_ORDER))])
+        table("Word", [f"Words+{i * 24}" for i in range(len(WORDS))])
+        f.write("Mon3\n")
+        for m in MONTHS:
+            bytes_(f, [MED_ORDER.index(c) for c in m])
+        f.write("LifePath\n")
+        bytes_(f, [MED_ORDER.index(c) for c in " LIFE  PATH "])
+
+
+def sheet(path):
+    from PIL import Image
+    im = Image.new("1", (10 * 34, 80))
+    for d in range(10):
+        for y, row in enumerate(giant(d)):
+            for x, v in enumerate(row):
+                im.putpixel((d * 34 + x, y), v)
+    for y, row in enumerate(logo()):
+        for x, v in enumerate(row):
+            im.putpixel((x, 40 + y), v)
+    im.resize((im.width * 4, im.height * 4), 0).save(path)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])
+    if len(sys.argv) > 2:
+        sheet(sys.argv[2])

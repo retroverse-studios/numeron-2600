@@ -4,11 +4,15 @@ Some people in the Atari 2600 scene would rather not play or support work made w
 
 ## Where the project is
 
-A brief, started on 2026-12-22. The code, art, sound and readings have not been started.
+A first playable piece, build 0.1, made on 2026-12-22: the date, the sums and the Life Path number. The name, the nine bands and the readings have not been started.
 
 ## What generative AI models did
 
 - **Design.** Wrote the brief, the journal and the README. Proposed the nine coloured bands, the digits collapsing on screen, the three readings on the joystick, and building this cartridge before ASTRON.
+
+- **Code.** Wrote the program in assembly, and the Python that makes its pictures and words. The display and copying routines come from our *Many Worlds* and the studio's lab kit, which were also written with generative AI models.
+- **Art and sound.** Drew the giant digits and the lettering as shapes in a script, and chose the colours and sounds.
+- **Tests.** Wrote the checks described below.
 
 More than one model may be used as the work goes on.
 
@@ -20,12 +24,14 @@ I am a long-time watcher of the 2600 scene who makes things with AI. I am not an
 
 ## What AI did not make
 
-Numerology itself, which is an old tradition with many authors. The [Stella](https://stella-emu.github.io/) emulator and the [dasm](https://dasm-assembler.github.io/) assembler, which the build will use.
+Numerology itself, which is an old tradition with many authors. The picture's method comes from the 2600's programmers over many years: the kit's documents say where. The [Stella](https://stella-emu.github.io/) emulator and the [dasm](https://dasm-assembler.github.io/) assembler, which the build uses.
 
 ## How the work is checked
 
-- When there is a cartridge, I will play it in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. I also have an UnoCart and a Wi-Fi cartridge and plan to test on those.
-- I check the work by playing it. I do not review the code line by line; automated checks will do that job, and they will be described here when the first ones are written.
+- I will play it in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. I also have an UnoCart and a Wi-Fi cartridge and plan to test on those.
+- I check the work by playing it. I do not review the code line by line; the automated checks below do that job.
+- `make test` drives the cartridge with the joystick in a model of the console's processor. It enters 21 dates, watches the sums to the end, and compares the steps and the giant number on screen with a Python copy of the rules. It also checks the ways back to the date, and that every frame is 262 lines.
+- `make test-app` compares that Python copy with the NUMERON app's own code for every day from 1900 to 2099.
 
 Mistakes may remain. If you find one, please [open an issue](https://github.com/retroverse-studios/numeron-2600/issues) or send a pull request.
 

@@ -59,8 +59,8 @@ Twelve numbers (1 to 9, 11, 22, 33) by three readings is 36 short texts. The app
 
 ## Order of work
 
-1. A Python model of the sums, checked against the app's own code.
-2. The date entry and the reveal on the console, with sound. Michael plays it and judges whether the reveal is fun before anything else is built.
+1. A Python model of the sums, checked against the app's own code. Done 2026-12-22.
+2. The date entry and the reveal on the console, with sound. Built 2026-12-22, build 0.1. Michael plays it and judges whether the reveal is fun before anything else is built.
 3. The name entry and the nine bands.
 4. The readings.
 5. Title, manual, web page.
