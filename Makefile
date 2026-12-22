@@ -31,5 +31,13 @@ test: $(ROM)
 test-app:
 	node tests/test_app.mjs
 
-.PHONY: all test test-app
+# The box, labels, ROM and document pages of the web page, in site/. Needs
+# Pillow, pandoc, Chrome, and the studio's landing-kit beside this folder.
+site: $(ROM)
+	cp $(ROM) site/$(NAME).bin
+	$(PY) tools/compose_print.py site/print
+	node ../landing-kit/pages.mjs
+	node ../landing-kit/pages.mjs check
+
+.PHONY: all test test-app site
 .DELETE_ON_ERROR:

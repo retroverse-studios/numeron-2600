@@ -102,3 +102,9 @@ The model proposed nine coloured bands for NUMERON and twelve for ASTRON, one fo
 - About 1K is left for words. The pairs and the names stay in the fairground voice.
 
 **Waiting for Michael.** Is the dry voice funny, and which pages are not?
+
+**The manual, the box and the page, the same day.** Michael asked for a manual with some background on numerology, box art and a cartridge label, and what to call it. The model suggested keeping NUMERON, to match the app and to pair with ASTRON. "Okay, let's keep the name, so how do we push to GitHub?" Then: "What about the landing page?"
+
+- The painting took two tries: see [`art/README.md`](art/README.md).
+- The history is less old than it is often said to be. The model found no good evidence for a Babylonian origin of the "Chaldean" system, which our app states as fact, so the manual says that.
+- The app already has `numeron.retroverse.studio`, so the cartridge lives at `numeron-2600.retroverse.studio`.

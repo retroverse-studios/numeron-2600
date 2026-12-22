@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Journal · NUMERON for the Atari 2600</title>
+<meta name="description" content="What was asked, what came back, what was turned down and why, in the order it happened. Newest at the bottom. In quotations only spelling and slips are changed. &quot;The model&quot; is the generative AI…">
+<meta property="og:title" content="Journal">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#0d1130">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page-journal">
+
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./">NUMERON</a>
+  <nav>
+    <a href="./#play">Play</a>
+    <a href="manual.html">Manual</a>
+    <a href="./#print">Box</a>
+    <a href="ai-use.html">How made</a>
+  </nav>
+</div></header>
+
+<header class="doc-head"><div class="wrap">
+  <p class="over">NUMERON, for the Atari 2600</p>
+  <h1>Journal</h1>
+  
+</div></header>
+
+<main class="wrap doc-wrap">
+  
+  <article class="doc">
+<p>What was asked, what came back, what was turned down and why, in the order it happened. Newest at the bottom. In quotations only spelling and slips are changed. "The model" is the generative AI model in the session. This is the raw material for a <code>MAKING-OF.md</code> later. The full record of each session is kept on Michael's machine in <code>journal-raw/</code>, which is not in git.</p>
+<h2 id="2026-12-22-session-1-two-apps-two-cartridges">2026-12-22, session 1: two apps, two cartridges</h2>
+<p><strong>The question.</strong> Michael asked: "Look at projects ASTRON and NUMERON. Do you think we could offer simple astrology and numerology programs for the Atari 2600? Perhaps based on the Atari lab kit, or perhaps ignore that and do something like Many Worlds, where we get rows of colour. Thoughts, two new cart projects?"</p>
+<p><strong>Came back.</strong> Yes to two cartridges with a shared engine. <em>Many Worlds</em> is itself built on the lab kit, so its display is the place to start. NUMERON first, because its sums are easy and it would prove the date entry, the bands and the reading screens that ASTRON needs too.</p>
+<p>The model proposed nine coloured bands for NUMERON and twelve for ASTRON, one for each sign, in place of a round chart wheel. It warned that both are more toys than games, so the reveal has to carry the fun, and that rewriting the readings for 24 letters a line is probably the biggest job.</p>
+<p><strong>Decided.</strong> Michael said yes to this folder with a brief and a journal, and to a short ASTRON note in the studio's <code>ideas/</code> folder.</p>
+<p><strong>Open.</strong> The name on the cartridge, and the tone of the readings.</p>
+<p><strong>Build 0.1, the same day.</strong> Michael said yes to building the first piece: the date, and the digits collapsing, with sound. The model started from the display of <em>Many Worlds</em>, in scanlines, which do not flicker.</p>
+<ul>
+<li>The day, the month and the year are added up in turn, each in its own colour, counting up a note at a time under giant digits. When a total has two digits the picture shuts to a line, like an old television switching off, and opens on the next sum.</li>
+<li>The month is a word, so nobody has to guess whether the day or the month comes first.</li>
+<li>The first version ran 192 bytes over its 2K slice. The sounds moved to the kit's fixed slice.</li>
+<li>The first version also drew a lone small digit off-centre above the giant one, for a day or month of one digit. It went.</li>
+<li>The first test run failed most of its dates. The fault was in the test: 0 and O are the same shape in the big letters.</li>
+</ul>
+<p><strong>Waiting for Michael.</strong> Is the reveal fun, and is it the right length? The longest in the tests takes 25 seconds if fire is not pressed.</p>
+<p><strong>His answer.</strong> Michael: "This looks pretty good. Is it possible to select the system? Hold fire for options or something (I think NUMERON had five systems). And is it possible to have a personality report option, where we can scroll a page at a time? Or is this coming, and perhaps a compatibility chart or something?"</p>
+<p><strong>Came back.</strong> Yes to all, but the systems must wait for names. The app does the same sum on a birth date in all five, so a setting would change nothing yet. The model also found that on names four of the app's five agree but for master numbers, and suggested showing all five side by side in place of a setting. Holding fire was already the way back to the date, so the options became a menu after the answer.</p>
+<p><strong>Decided.</strong> "Let's go with fortune machine (I would like all, but I assume that becomes a cart size)." It does not: a voice packs to under 4K, and three fit. He asked for left and right, or up and down, to read a page at a time.</p>
+<p><strong>Build 0.2, the same day.</strong> The menu, and 66 pages of fortunes.</p>
+<ul>
+<li>The report is a second part of the program in its own slice, because the first was full.</li>
+<li>Down runs on through all six pages; left and right jump between LIGHT, TRUTH and SHADOW.</li>
+<li>The words are packed by giving the 160 commonest pairs of letters a byte each: 5.9K became 3.6K.</li>
+<li>The tests found a real fault. For half a frame after the answer the new part drew before it had set itself up, and smudged the picture for most dates.</li>
+</ul>
+<p><strong>Waiting for Michael.</strong> Is the fortune machine funny, and are the pages the right length?</p>
+<p><strong>The title screen.</strong> Michael: "I think the carnival fortune teller will make for a great title screen image, by the way." The model proposed drawing the machine itself: a tin fortune teller in a glass booth, hands over a glowing crystal ball. He said "sure, why not", and while it was being drawn added: "Press fire to deposit coin or something."</p>
+<p><strong>Build 0.3, the same day.</strong> The title screen, with FIRE: DROP A COIN.</p>
+<ul>
+<li>The eyes look about and blink, and the number in the ball changes each second. Fire turns the coin on its edge and drops it in, and the ball flashes.</li>
+<li>The tests compared the screen dot for dot and found a stray dot: looking left, an eye slid out of the strip that is redrawn.</li>
+<li>The name on the sign was too cramped to read at first. The letters were spread out and the ornaments beside them removed.</li>
+</ul>
+<p><strong>His answer.</strong> Michael: "Looks good, not too scary, friendly. Start on comparing two people."</p>
+<p><strong>Build 0.4, the same day.</strong> MATCH WITH A FRIEND.</p>
+<ul>
+<li>The friend's date gets the same reveal. Then the two numbers are added, counting up a note at a time, until one number is left.</li>
+<li>For the chart the model used the app's own resonance scope: each number is a wave with that many cycles across the screen. Rows of colour suit it: yours is gold, your friend's is blue, and the two together are green, red if the pair clashes, or a rainbow if they are the same. Each wave hums a note while it draws. The app gives no score, on purpose, and neither does the cartridge.</li>
+<li>Every pair has a page of its own, 66 of them, so two friends rarely read the same words twice.</li>
+<li>The tests cover every pair. They became slow, so the pair tests jump over the drawing of the picture, which always takes the same time, and check that the jump lands in the right place.</li>
+</ul>
+<p><strong>Waiting for Michael.</strong> The sound of the two notes, and whether the pairs are funny.</p>
+<p><strong>Names.</strong> Michael: "Let's do names."</p>
+<p><strong>Build 0.5, the same day.</strong> NUMBERS IN MY NAME.</p>
+<ul>
+<li>The letters are worth 1 to 9 and then start again, so the keyboard has nine to a row. Every letter stands over its own number, and the letters fall on nine piles under those columns. The piles took the place of the nine coloured bands in the brief.</li>
+<li>Each number has a note, the same ones as in the match, so every name plays its own tune.</li>
+<li>The name has a page, and so have its vowels and its consonants, called the HEART and the FACE. The app calls them Expression, Soul Urge and Personality. A name with no vowels gets a page that says so.</li>
+<li>The five systems are a screen, not a setting. For names in our letters the app has three different tables among the five, and Chaldean is the one that goes by sound.</li>
+<li>The first menu now has five choices and shows four at a time.</li>
+<li>It ran 1.3K over its slice and was split in two. The part both halves need is assembled in each, at the same addresses.</li>
+<li>The tests found a crash: ANOTHER NAME jumped to code that is only in the other half.</li>
+<li>There is now room for one more voice, not two.</li>
+</ul>
+<p><strong>Waiting for Michael.</strong> Is typing a name with the stick quick enough, and do the names make good tunes?</p>
+<p><strong>The audit, the same day.</strong> Michael asked for an audit of the game, and suggestions. The model found no crashes and no wrong sums. The faults were in finding your way about. He said yes to four changes.</p>
+<p><strong>Build 0.6, the same day.</strong> Finding your way about.</p>
+<ul>
+<li>After a match, the menu's last choice is BACK TO ME, with your own number, fortune and date. Before, the friend's date had replaced yours.</li>
+<li>Holding fire goes back to your menu from anywhere in a match, and the friend's date says so on screen. Before, only RESET and SELECT got out of that screen.</li>
+<li>Holding fire on the keyboard goes back to the menu and keeps the name.</li>
+<li>ANOTHER DATE became SOMEONE ELSE'S TURN, which goes back to the fortune teller for another coin. So do two minutes with nothing touched. The next person's date starts from 1 JAN 1980.</li>
+<li>The tests found two faults in the new code. Holding fire on the keyboard first typed one more letter, and holding it at the name's answer lost the name. Now each key press notes how long the name was before it.</li>
+<li>The kit's fixed slice has 2 bytes left.</li>
+</ul>
+<p><strong>Waiting for Michael.</strong> Is two minutes the right wait?</p>
+<p><strong>Build 0.7, the same day.</strong> The small things from the audit. Michael said yes to doing them before another voice.</p>
+<ul>
+<li>An arrow beside the menu shows that there is a fifth choice.</li>
+<li>The friend's answer says YOUR FRIEND, where it used to look the same as yours.</li>
+<li>A name's answer shows the name itself, in place of YOUR NAME. A name of more than 12 letters moves along the line. On the keyboard a long name still shows only its end.</li>
+<li>Two numbers that clash glow red about once a second. The flicker was over seven times a second.</li>
+<li>An apostrophe, in EACH OTHER'S SENTENCES.</li>
+</ul>
+<p><strong>Build 0.8, the same day.</strong> A second voice. There was room for one more, and the model suggested dry over solemn, as the bigger contrast with the fairground machine. Michael said yes.</p>
+<ul>
+<li>It is a choice on the menu, TELL ME STRAIGHT, under TELL MY FORTUNE. A setting would have been easy to miss.</li>
+<li>The same 66 pages, cards, planets and colours, told by someone who has read a great many of these. For a five: YOU GET BORED EASILY, SO THIS WILL BE SHORT.</li>
+<li>The menu now has six choices, and an arrow at each end when there is more that way.</li>
+<li>About 1K is left for words. The pairs and the names stay in the fairground voice.</li>
+</ul>
+<p><strong>Waiting for Michael.</strong> Is the dry voice funny, and which pages are not?</p>
+<p><strong>The manual, the box and the page, the same day.</strong> Michael asked for a manual with some background on numerology, box art and a cartridge label, and what to call it. The model suggested keeping NUMERON, to match the app and to pair with ASTRON. "Okay, let's keep the name, so how do we push to GitHub?" Then: "What about the landing page?"</p>
+<ul>
+<li>The painting took two tries: see <a href="art.html"><code>art/README.md</code></a>.</li>
+<li>The history is less old than it is often said to be. The model found no good evidence for a Babylonian origin of the "Chaldean" system, which our app states as fact, so the manual says that.</li>
+<li>The app already has <code>numeron.retroverse.studio</code>, so the cartridge lives at <code>numeron-2600.retroverse.studio</code>.</li>
+</ul>
+
+  </article>
+</main>
+
+<footer><div class="wrap">
+  NUMERON is a <a href="https://2600.retroverse.studio/">RetroVerse Studios</a> cartridge for the Atari 2600, made with the help of generative AI models: <a href="ai-use.html">how</a>.
+  This page is made from <code>JOURNAL.md</code> in the <a href="https://github.com/retroverse-studios/numeron-2600">repository</a>.
+  Atari and Atari 2600 are trademarks of their owner, which has no part in this.
+</div></footer>
+</body>
+</html>

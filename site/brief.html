@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NUMERON for the Atari 2600: brief · NUMERON for the Atari 2600</title>
+<meta name="description" content="Written 2026-12-22. numeron-2600 is a working title for the folder. Michael has agreed to two small cartridges, this one first and ASTRON second. Everything marked proposed is open.">
+<meta property="og:title" content="NUMERON for the Atari 2600: brief">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#0d1130">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page-brief">
+
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./">NUMERON</a>
+  <nav>
+    <a href="./#play">Play</a>
+    <a href="manual.html">Manual</a>
+    <a href="./#print">Box</a>
+    <a href="ai-use.html">How made</a>
+  </nav>
+</div></header>
+
+<header class="doc-head"><div class="wrap">
+  <p class="over">NUMERON, for the Atari 2600</p>
+  <h1>NUMERON for the Atari 2600: brief</h1>
+  
+</div></header>
+
+<main class="wrap doc-wrap">
+  
+  <article class="doc">
+<p>Written 2026-12-22. <code>numeron-2600</code> is a working title for the folder. Michael has agreed to two small cartridges, this one first and ASTRON second. Everything marked <em>proposed</em> is open.</p>
+<h2 id="what-it-is">What it is</h2>
+<p>A numerology toy. Enter a birth date and a name with the joystick, watch the digits collapse one step at a time, and read what the tradition says about the number left. It is a small relative of the <a href="https://numeron.retroverse.studio/">NUMERON app</a>.</p>
+<p>The sums are digit sums, so the console does them itself. The meaning belongs to the tradition, not to prediction. The manual and the web page say so.</p>
+<h2 id="what-you-do">What you do</h2>
+<ol type="1">
+<li><strong>Enter a birth date</strong>, then a name of up to 24 letters. The name can be skipped.</li>
+<li><strong>Watch the reveal.</strong> Each step of the sum is shown, with a sound for each. This is the part that has to be fun.</li>
+<li><strong>See the nine piles.</strong> One for each number, 1 to 9. Each letter of the name drops on the pile for its number. Built in place of nine coloured bands.</li>
+<li><strong>Read a number.</strong> Three cards: LIGHT, TRUTH and SHADOW. Left and right change the card, up and down turn its pages.</li>
+</ol>
+<h2 id="the-numbers-proposed-for-version-one">The numbers (proposed for version one)</h2>
+<p>The Pythagorean system only, by the same rules as the app's <code>packages/core/src/systems/pythagorean.ts</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th>From</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Life Path</td>
+<td>Birth date: day, month and year each reduced to one digit, then added and reduced</td>
+</tr>
+<tr>
+<td>Birthday</td>
+<td>Day of the month</td>
+</tr>
+<tr>
+<td>Expression</td>
+<td>Every letter of the name</td>
+</tr>
+<tr>
+<td>Soul Urge</td>
+<td>The vowels A, E, I, O, U. Y counts as a consonant, as in the app</td>
+</tr>
+<tr>
+<td>Personality</td>
+<td>The consonants</td>
+</tr>
+</tbody>
+</table>
+<p>The final reduction stops at the master numbers 11, 22 and 33. A Life Path adds three digits of 9 or less, so it is never above 27 and can never be 33. A name can be. Letters are worth 9 at most, so 24 of them come to 216 or less, which fits in one byte.</p>
+<p><strong>A worked example.</strong> 14 July 1987: the day gives 1+4 = 5, the month is 7, and the year gives 1+9+8+7 = 25, then 2+5 = 7. Then 5+7+7 = 19, 1+9 = 10, 1+0 = 1. Life Path 1.</p>
+<h2 id="the-screen-proposed">The screen (proposed)</h2>
+<p><em>Many Worlds</em> already has the display this needs: the lab kit's picture of 96 by 80 dots, 24 letters to a line, with a colour for each zone of rows. Start from that, not from the lab kit's menu of rooms.</p>
+<ul>
+<li>A row can have one colour and no more.</li>
+</ul>
+<p>Format: 3E, as in <em>Many Worlds</em>, with no processor in the cartridge.</p>
+<h2 id="the-title-screen">The title screen</h2>
+<p>Michael's idea, 2026-12-22: a carnival fortune teller. Built the same day: the machine itself, a tin fortune teller in a glass booth, with NUMERON on the sign above, a crystal ball with changing numbers in it, and the coin slot below. A row can have one colour, so the ball's rows glow with the moving rainbow and light the arms too. Fire drops the coin and goes to the date.</p>
+<h2 id="the-readings">The readings</h2>
+<p>Built 2026-12-22 for the Life Path: eleven numbers (33 cannot come from a date) by three cards by two pages of six lines, 66 pages in the voice of a fairground fortune machine. They are in <code>tools/fortune.py</code>. With the 78 pages for two people they pack to about 8K of the 32K.</p>
+<p>Michael would like more than one voice. The dry one was built 2026-12-22, build 0.8: 66 pages in <code>tools/dry.py</code>, for one person's number only. Pairs and names stay in the fairground voice. That leaves about 1K for words, so a solemn voice would not fit in 32K.</p>
+<h2 id="controls">Controls</h2>
+<ul>
+<li>Joystick and fire do everything. Every console switch used has an in-game way to do the same thing.</li>
+<li>Fire goes on. Holding fire goes back: from a name or a friend to your menu, and from there to the date.</li>
+<li>Two minutes with nothing touched brings back the title, for the next person.</li>
+<li>Nothing is saved. Turning the console off forgets the name and the date.</li>
+</ul>
+<h2 id="later-perhaps">Later, perhaps</h2>
+<ul>
+<li>The app's five systems side by side: built in 0.5. All five do the same sum on a birth date, so there is nothing to choose there. On names, by the app's tables, only Chaldean can give a different digit; the other four agree, except when one stops at a master number.</li>
+<li>Your number for today. The console has no clock, so today's date would have to be entered.</li>
+</ul>
+<h2 id="order-of-work">Order of work</h2>
+<ol type="1">
+<li>A Python model of the sums, checked against the app's own code. Done 2026-12-22.</li>
+<li>The date entry and the reveal on the console, with sound. Built 2026-12-22, build 0.1. Michael plays it and judges whether the reveal is fun before anything else is built.</li>
+<li>The menu and the readings, a page at a time. Built 2026-12-22, build 0.2.</li>
+<li>Two people compared, from two birth dates. Built 2026-12-22, build 0.4. By the app's rules the two Life Paths are added, and three pairs clash by tradition (1 and 8, 4 and 5, 3 and 7). The chart is the app's resonance scope: a wave for each person and one for both. As in the app there is no score. Each of the 66 pairs has a page of its own (<code>tools/pairs.py</code>), and so has each number a pair can make.</li>
+<li>The name entry, the nine piles, a page each for the name, its vowels and its consonants (<code>tools/names.py</code>), and the five systems side by side. Built 2026-12-22, build 0.5.</li>
+<li>Finding your way about: back from a friend to yourself, a name that is not lost, and the title for each new person. Built 2026-12-22, build 0.6. The audit's small things followed in build 0.7.</li>
+<li>A second voice, dry. Built 2026-12-22, build 0.8.</li>
+<li>Manual, web page. The title screen was built early, 2026-12-22.</li>
+</ol>
+<p>ASTRON would reuse the date entry, the bands and the reading screen: see <code>ideas/astron-2600.md</code> in the studio folder.</p>
+<h2 id="questions-for-michael">Questions for Michael</h2>
+<ol type="1">
+<li>The name on the cartridge: NUMERON, the same as the app, or something of its own?</li>
+</ol>
+<p>Answered 2026-12-22: the readings sound like a fairground fortune machine, and the others can join it if there is room.</p>
+
+  </article>
+</main>
+
+<footer><div class="wrap">
+  NUMERON is a <a href="https://2600.retroverse.studio/">RetroVerse Studios</a> cartridge for the Atari 2600, made with the help of generative AI models: <a href="ai-use.html">how</a>.
+  This page is made from <code>BRIEF.md</code> in the <a href="https://github.com/retroverse-studios/numeron-2600">repository</a>.
+  Atari and Atari 2600 are trademarks of their owner, which has no part in this.
+</div></footer>
+</body>
+</html>

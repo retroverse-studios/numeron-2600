@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NUMERON: a numerology toy for the Atari 2600</title>
+<meta name="description" content="Drop a coin, enter a birth date, and a tin fortune teller adds you up. A numerology toy for the Atari 2600 that plays in your browser.">
+<meta property="og:title" content="NUMERON for the Atari 2600">
+<meta property="og:description" content="Drop a coin, enter a birth date, and a tin fortune teller adds you up. A numerology toy for the Atari 2600 that plays in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://numeron-2600.retroverse.studio/">
+<meta property="og:image" content="https://numeron-2600.retroverse.studio/assets/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://numeron-2600.retroverse.studio/">
+<meta name="theme-color" content="#0d1130">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./">NUMERON</a>
+  <nav>
+    <a href="#play">Play</a>
+    <a href="manual.html">Manual</a>
+    <a href="#print">Box</a>
+    <a href="ai-use.html">How made</a>
+  </nav>
+</div></header>
+
+<main>
+<div class="hero"><div class="wrap">
+  <div>
+    <p class="over">A numerology toy for the Atari 2600</p>
+    <h1>NUMERON</h1>
+    <div class="nine" aria-hidden="true"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></div>
+    <p class="lede">Drop a coin. The tin fortune teller asks when you were born, adds up the digits until one number is left, and tells you what it means. The sums are real. The rest is a very old game.</p>
+    <div class="buttons">
+      <a class="btn go" href="#play">Play in your browser</a>
+      <a class="btn" href="numeron.bin" download>Download the ROM</a>
+      <a class="btn" href="manual.html">Read the manual</a>
+    </div>
+  </div>
+  <img class="painting" src="assets/box.jpg" width="896" height="1152" alt="The box painting: a golden robot in a tall blue top hat smiles down at a glowing crystal ball between its hands">
+</div></div>
+
+<div class="wrap">
+<section id="play">
+  <h2>Drop a coin</h2>
+  <p class="sub">Build 0.8, running in a 2600 emulator in your browser. The coin is free, and nothing you enter leaves the page.</p>
+  <div class="player">
+    <div>
+      <div class="screen" id="screen" tabindex="0" aria-label="The cartridge's screen. Click it, then use the arrow keys and Space.">
+        <canvas id="tv"></canvas>
+        <div class="cover" id="cover">
+          <button class="btn go" id="power" type="button">Switch on</button>
+          <span class="small" id="status" role="status"></span>
+        </div>
+      </div>
+      <div class="pad" id="pad" aria-hidden="true">
+        <div class="pad-stick"><i></i><i></i><i></i><i></i></div>
+        <div class="pad-fire">FIRE</div>
+      </div>
+      <p class="keys small touch">The pad is the joystick: slide your thumb to a side.</p>
+      <p class="keys small mouse">Click the screen, then use the arrow keys for the joystick and Space for fire. A gamepad works too.</p>
+    </div>
+    <div>
+      <h3>Controls</h3>
+      <table class="controls">
+        <tr><td>Up, down</td><td>Change the date, choose from a menu, turn a page</td></tr>
+        <tr><td>Left, right</td><td>Move between day, month and year, or between cards</td></tr>
+        <tr><td>Fire</td><td>Go on, or take the choice</td></tr>
+        <tr><td>Hold fire</td><td>For a second: go back</td></tr>
+        <tr><td>RESET</td><td>Back to the date</td></tr>
+      </table>
+      <div class="switches" role="group" aria-label="Console switches">
+        <button class="btn" id="reset" type="button" disabled>RESET</button>
+        <button class="btn" id="sound" type="button">Sound on</button>
+      </div>
+      <p class="small">The ROM is a 32K cartridge of type 3E. It plays in Stella, where F2 is RESET.</p>
+    </div>
+  </div>
+</section>
+
+<section id="what">
+  <h2>What it will tell you</h2>
+  <div class="three">
+    <figure><img src="img/answer.png" width="640" height="424" loading="lazy" alt="BEHOLD! LIFE PATH 3, and the four sums that led to it"><figcaption><b>Your number</b>The digits add up on screen, a note at a time. You can check them on paper.</figcaption></figure>
+    <figure><img src="img/fortune.png" width="640" height="424" loading="lazy" alt="A page of a fortune: THREE! THE BELLS RING! YOU ARE THE ONE WHO SINGS IN THE QUEUE, AND SOON THE QUEUE SINGS TOO."><figcaption><b>Your fortune</b>Six pages for every number, from the fairground machine.</figcaption></figure>
+    <figure><img src="img/straight.png" width="640" height="424" loading="lazy" alt="The dry voice: YOU BEGIN WELL. THE RECORDS DO NOT SAY WHAT HAPPENS AFTER THAT."><figcaption><b>Or the plain version</b>The same number, from someone who has read a great many of these.</figcaption></figure>
+    <figure><img src="img/piles.png" width="640" height="424" loading="lazy" alt="Letters of a name falling onto piles numbered 1 to 9"><figcaption><b>Your name</b>Each letter lands on a pile and plays its note, so every name has a tune.</figcaption></figure>
+    <figure><img src="img/systems.png" width="640" height="424" loading="lazy" alt="ADA LOVELACE in five systems: four say 9 and the Chaldean says 3"><figcaption><b>Five old systems</b>One name, added up five ways. They do not always agree.</figcaption></figure>
+    <figure><img src="img/match.png" width="640" height="424" loading="lazy" alt="Three waves: you in gold, a friend in blue, and the two together in green"><figcaption><b>You and a friend</b>Two waves and the one they make together. There is no score.</figcaption></figure>
+  </div>
+</section>
+
+<section id="history">
+  <h2>A very old game</h2>
+  <div class="prose">
+    <p>Peoples who used letters as numbers have been adding up names for well over two thousand years. The version in most books is much younger: it was shaped in Atlantic City in the early 1900s, and the word <em>numerology</em> is not recorded in English before about 1907. Pythagoras gets the credit, but he left no writings.</p>
+    <p>The manual has <a href="manual.html#a-short-history-of-adding-people-up">a short history</a>, the real arithmetic underneath, and the experiment that shows why a fortune so often seems to fit.</p>
+  </div>
+</section>
+
+<section id="print">
+  <h2>Box and labels</h2>
+  <p class="sub">To print at full size, with cut marks on the labels. There is a <a href="manual.pdf">manual to print</a> too.</p>
+  <div class="print">
+    <div><img src="print/box-front-small.jpg" loading="lazy" alt="The front of the box">The front. <a href="print/numeron-box.pdf">Front and back (PDF)</a></div>
+    <div><img src="print/box-back-small.jpg" loading="lazy" alt="The back of the box, with four pictures of the screen">The back</div>
+    <div><img src="print/label-front-small.jpg" loading="lazy" alt="The cartridge label">The labels, on <a href="print/numeron-labels-letter.pdf">Letter (PDF)</a> or <a href="print/numeron-labels-a4.pdf">A4 (PDF)</a></div>
+  </div>
+</section>
+
+<section id="made">
+  <h2>Who made this, and how</h2>
+  <div class="prose">
+    <p>NUMERON was made with the help of generative AI models, under the direction of Michael Borck. The models wrote the program, the fortunes and the manual, and painted the box. <a href="ai-use.html">How AI was used</a> says which parts, and how the work is checked. <a href="journal.html">The journal</a> tells how it came about.</p>
+    <p>It is a small relative of the <a href="https://numeron.retroverse.studio/">NUMERON app</a>. The code is on <a href="https://github.com/retroverse-studios/numeron-2600">GitHub</a>, and more 2600 work is at <a href="https://2600.retroverse.studio/">2600.retroverse.studio</a>.</p>
+  </div>
+</section>
+</div>
+</main>
+
+<footer><div class="wrap">
+  NUMERON is a <a href="https://2600.retroverse.studio/">RetroVerse Studios</a> cartridge for the Atari 2600, made with the help of generative AI models: <a href="ai-use.html">how</a>.
+  Nothing here predicts anything.
+  Atari and Atari 2600 are trademarks of their owner, which has no part in this.
+</div></footer>
+
+<script src="player/player.js"></script>
+<script src="pad.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var screen = $('screen'), cover = $('cover'), power = $('power'), note = $('status'), reset = $('reset'), sound = $('sound');
+  if (!window.NumeronPlayer) {
+    power.disabled = true;
+    note.textContent = 'The player did not load. Reload the page to try again.';
+    return;
+  }
+  var player = window.NumeronPlayer.mount({ canvas: $('tv'), rom: 'numeron.bin', worker: 'player/worker.js', keys: screen });
+  window.NumeronPad.mount(screen, $('pad'));
+  power.addEventListener('click', function () {
+    power.disabled = true;
+    note.textContent = 'Loading...';
+    player.start().then(function () {
+      cover.hidden = true;
+      reset.disabled = false;
+      screen.focus({ preventScroll: true });
+    }).catch(function (e) {
+      power.disabled = false;
+      note.textContent = 'The emulator could not start: ' + e.message;
+    });
+  });
+  // RESET is held while the button is down, and for a tenth of a second at least.
+  var since = 0, isDown = false;
+  function down(e) { e.preventDefault(); if (!isDown) { isDown = true; since = Date.now(); player.reset(true); } }
+  function up() {
+    if (!isDown) return;
+    isDown = false;
+    setTimeout(function () { player.reset(false); }, Math.max(0, 100 - (Date.now() - since)));
+    screen.focus({ preventScroll: true });
+  }
+  reset.addEventListener('pointerdown', down);
+  reset.addEventListener('pointerup', up);
+  reset.addEventListener('pointerleave', up);
+  reset.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') down(e); });
+  reset.addEventListener('keyup', up);
+  var soundOn = true;
+  sound.addEventListener('click', function () {
+    soundOn = !soundOn;
+    player.sound(soundOn);
+    sound.textContent = soundOn ? 'Sound on' : 'Sound off';
+    screen.focus({ preventScroll: true });
+  });
+  screen.addEventListener('keydown', function (e) {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].indexOf(e.key) !== -1 && e.target === screen) e.preventDefault();
+  });
+  window.addEventListener('resize', function () { player.resize(); });
+})();
+</script>
+</body>
+</html>

@@ -2,6 +2,8 @@
 
 A numerology toy for the **Atari 2600**. Enter a birth date and a name, watch the digits collapse one step at a time, and read what the tradition says about the number left. A small relative of the [NUMERON app](https://numeron.retroverse.studio/).
 
+**Play it in your browser at [numeron-2600.retroverse.studio](https://numeron-2600.retroverse.studio/).** The [manual](MANUAL.md) has the controls, the sums on paper and a short history of numerology.
+
 The sums are real. The meaning belongs to the tradition, and nothing here predicts anything.
 
 **Status, 2026-12-22:** build 0.8. A tin fortune teller takes your coin. The cartridge asks for a birth date, adds the digits up on screen, gives the Life Path number, and tells your fortune: three cards of two pages for each number, in two voices. It can match you with a friend. It can also add up your name, letter by letter, tell a fortune from that, and compare five old systems.
@@ -20,7 +22,7 @@ The sums are real. The meaning belongs to the tradition, and nothing here predic
 
 ## Build
 
-Needs dasm and Python 3.11 or later. `make` builds it, `make test` checks it (`python3 tests/test_game.py names`, `dates` or `pairs` checks one part), and `make test-app` compares the rules with the app's (Node, and the app's repository beside this one).
+Needs dasm and Python 3.11 or later. `make` builds it, `make test` checks it (`python3 tests/test_game.py names`, `dates` or `pairs` checks one part), and `make test-app` compares the rules with the app's (Node, and the app's repository beside this one). `make site` refreshes the box, the labels, the ROM and the document pages in `site/`, with [landing-kit](https://github.com/retroverse-studios/landing-kit) beside this folder.
 
 ## Read
 
@@ -34,6 +36,7 @@ Needs dasm and Python 3.11 or later. `make` builds it, `make test` checks it (`p
 | [`src/name.inc`](src/name.inc), [`src/name_sum.inc`](src/name_sum.inc) | The keyboard and the letters; their sum and the five systems |
 | [`tools/fortune.py`](tools/fortune.py), [`tools/dry.py`](tools/dry.py), [`tools/pairs.py`](tools/pairs.py), [`tools/names.py`](tools/names.py) | The words of every fortune |
 | [`kit/KIT.md`](kit/KIT.md) | The studio's lab kit, which it is built on |
+| [`art/README.md`](art/README.md), [`tools/compose_print.py`](tools/compose_print.py) | The box painting, and the script that sets the box and labels |
 | [`JOURNAL.md`](JOURNAL.md) | How it came about, step by step |
 | [`AI-USE.md`](AI-USE.md) | What generative AI models made, what Michael did, and how the work is checked |
 

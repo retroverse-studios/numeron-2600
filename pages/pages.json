@@ -1,0 +1,11 @@
+{
+  "repo": "https://github.com/retroverse-studios/numeron-2600",
+  "pages": [
+    { "from": "MANUAL.md", "to": "manual.html", "toc": 2, "pdf": true,
+      "description": "The manual for NUMERON, a numerology toy for the Atari 2600: the controls, the sums on paper, and a short history of adding people up." },
+    { "from": "AI-USE.md", "to": "ai-use.html" },
+    { "from": "JOURNAL.md", "to": "journal.html" },
+    { "from": "BRIEF.md", "to": "brief.html" },
+    { "from": "art/README.md", "to": "art.html" }
+  ]
+}

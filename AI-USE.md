@@ -4,7 +4,7 @@ Some people in the Atari 2600 scene would rather not play or support work made w
 
 ## Where the project is
 
-Build 0.8, made on 2026-12-22: the title screen, the date, the sums, the Life Path number, a menu, the fortunes in two voices, two people compared, and the numbers in a name.
+Build 0.8, made on 2026-12-22: the title screen, the date, the sums, the Life Path number, a menu, the fortunes in two voices, two people compared, and the numbers in a name. There is a manual, a box, cartridge labels and a web page.
 
 ## What generative AI models did
 
@@ -13,19 +13,22 @@ Build 0.8, made on 2026-12-22: the title screen, the date, the sums, the Life Pa
 - **Code.** Wrote the program in assembly, and the Python that makes its pictures and words. The display and copying routines come from our *Many Worlds* and the studio's lab kit, which were also written with generative AI models.
 - **Words.** Wrote the 66 pages of fortunes for one person, the same number again in a drier voice, 78 more for two, and 38 for names. What each number is said to mean, with its tarot card, planet and colour, comes from our NUMERON app, whose text was also written with generative AI models.
 - **Art and sound.** Drew the title screen, the giant digits and the lettering as shapes in a script, and chose the colours and sounds.
+- **Manual.** Wrote it, and looked up the history in it. Its sources are listed at the end.
+- **Box and labels.** An image model painted the picture; [`art/README.md`](art/README.md) has the words it was given. A script, also written by a model, sets the lettering and the screen pictures.
+- **Site.** Built the web page. Its browser player is the studio's wrapper round 6502.ts, an emulator by Christian Speckner (MIT), which AI did not make.
 - **Tests.** Wrote the checks described below.
 
 More than one model may be used as the work goes on.
 
 ## What I did
 
-I brought the idea of numerology and astrology cartridges, from our apps NUMERON and ASTRON. I suggested the rows of colour, as in our *Many Worlds*, and two cartridges. I agreed to the plan in the brief. I asked for the readings a page at a time, a choice of systems and a comparison of two people, and I chose the voice of a fairground fortune machine. The title screen, with a carnival fortune teller and a coin to drop, was my idea.
+I brought the idea of numerology and astrology cartridges, from our apps NUMERON and ASTRON. I suggested the rows of colour, as in our *Many Worlds*, and two cartridges. I agreed to the plan in the brief. I asked for the readings a page at a time, a choice of systems and a comparison of two people, and I chose the voice of a fairground fortune machine. The title screen, with a carnival fortune teller and a coin to drop, was my idea. I asked for a manual with some background on numerology, a box and labels, and chose to keep the name.
 
 I am a long-time watcher of the 2600 scene who makes things with AI. I am not an expert on this machine.
 
 ## What AI did not make
 
-Numerology itself, which is an old tradition with many authors. The picture's method comes from the 2600's programmers over many years: the kit's documents say where. The [Stella](https://stella-emu.github.io/) emulator and the [dasm](https://dasm-assembler.github.io/) assembler, which the build uses.
+Numerology itself, which is an old tradition with many authors. The picture's method comes from the 2600's programmers over many years: the kit's documents say where. The [Stella](https://stella-emu.github.io/) emulator and the [dasm](https://dasm-assembler.github.io/) assembler, which the build uses. The 6502.ts emulator on the web page, [pandoc](https://pandoc.org/), which reads the documents for the site, and the image model and the program that runs it.
 
 ## How the work is checked
 
