@@ -4,7 +4,7 @@ Some people in the Atari 2600 scene would rather not play or support work made w
 
 ## Where the project is
 
-Build 0.5, made on 2026-12-22: the title screen, the date, the sums, the Life Path number, a menu, the fortunes, two people compared, and the numbers in a name.
+Build 0.6, made on 2026-12-22: the title screen, the date, the sums, the Life Path number, a menu, the fortunes, two people compared, and the numbers in a name.
 
 ## What generative AI models did
 
@@ -31,7 +31,7 @@ Numerology itself, which is an old tradition with many authors. The picture's me
 
 - I will play it in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. I also have an UnoCart and a Wi-Fi cartridge and plan to test on those.
 - I check the work by playing it. I do not review the code line by line; the automated checks below do that job.
-- `make test` drives the cartridge with the joystick in a model of the console's processor. It enters 21 dates, watches the sums to the end, and compares the steps and the giant number on screen with a Python copy of the rules. It reads every page of every fortune off the screen, and compares the title screen dot for dot. It types 20 names with the joystick, which between them read all 38 pages for names, and checks the keyboard, the piles, the sums and the five systems. It matches all 66 pairs of numbers and checks the sum, the waves and both pages of each. It also checks the ways back to the date, and that every frame is 262 lines.
+- `make test` drives the cartridge with the joystick in a model of the console's processor. It enters 21 dates, watches the sums to the end, and compares the steps and the giant number on screen with a Python copy of the rules. It reads every page of every fortune off the screen, and compares the title screen dot for dot. It types 20 names with the joystick, which between them read all 38 pages for names, and checks the keyboard, the piles, the sums and the five systems. It matches all 66 pairs of numbers and checks the sum, the waves and both pages of each. It also checks every way back to your own menu and date, that the title returns after two minutes, that pressing buttons at random breaks nothing, and that every frame is 262 lines.
 - `make test-app` compares that Python copy with the NUMERON app's own code for every day from 1900 to 2099, and for about 20,000 made-up names in all five systems.
 
 Mistakes may remain. If you find one, please [open an issue](https://github.com/retroverse-studios/numeron-2600/issues) or send a pull request.

@@ -3,7 +3,9 @@
 ; number in its ball changes, and the ball's rows glow in a moving rainbow.
 ; Fire drops the coin, and then the date is asked for.
 ;
-; game.inc starts here at power on, with tmode $FF. Nothing here is needed
+; game.inc starts here at power on, with tmode $FF. The menu's last choice comes
+; back here, and so does two minutes with nothing touched (Sound, in the fixed
+; slice). Whoever is next starts afresh. Nothing here is needed
 ; later, so its variables are the sums' and the reading's.
 
 tmode   = step                  ; $FF just arrived, 0 waiting, else frames since the coin
@@ -36,6 +38,12 @@ TiWork  cmp #0
         stx tright
         stx tdone
         stx endt
+        stx first
+        inx                     ; the next person's date starts from 1 JAN 1980
+        stx day
+        stx mon
+        ldx #80
+        stx yr
         ldx #SAY_FIRE
         stx tsay
         ldx #12
@@ -171,7 +179,7 @@ TiColours
         beq .nf
         dec flash
 .nf     ldx #17
-.z      lda TiDist,x
+.z      lda NDist,x
         cmp iris
         bcs .dark
         cpx #10
@@ -186,7 +194,7 @@ TiColours
         adc bi
         and #$0F
         tay
-        lda TiRain,y
+        lda NRain,y
         bne .put
 .white  lda #$0E
         bne .put
@@ -216,9 +224,7 @@ TiColours
         sta zc+Z_HEAD
 .out    rts
 
-TiDist  .byte 8, 7, 6, 5, 4, 3, 2, 1, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8
 TiRest  .byte $1E, $4A, $18, $18, $1C, $0E, $46 ; lamps, sign, rail, counter, slot, words, foot
-TiRain  .byte $1A, $2A, $3A, $4A, $5A, $6A, $7A, $8A, $9A, $AA, $BA, $CA, $DA, $EA, $FA, $1C
 
 ; ---------------------------------------------------------------- drawing, a piece at a time
         SUBROUTINE

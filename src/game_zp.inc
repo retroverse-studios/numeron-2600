@@ -60,3 +60,4 @@ rslice  ds 1
 ; Two people compared, in match.inc.
 first   ds 1                    ; the first person's Life Path. 0: there is only one
 both    ds 1                    ; what the two add up to, reduced
+idle    ds 1                    ; how long nothing has been touched, in turns of `frame`: Sound

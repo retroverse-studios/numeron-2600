@@ -1,6 +1,7 @@
 """Check the cartridge against tools/model.py.
 
     python3 tests/test_game.py        (after make)
+    python3 tests/test_game.py names  (or dates, or pairs: one part, two workers)
 
 Drives the ROM with the joystick in the kit's cycle-exact 6507. Dates are
 entered as a player would, some of them at the ends of months and years, and
@@ -11,7 +12,7 @@ every page of every number's reading, against tools/fortune.py. Then all 66
 pairs of numbers: the sum, the chart dot for dot, the verdict and both pages,
 against tools/pairs.py. Then names typed with the stick, which between them read
 every page of tools/names.py: the piles dot for dot, the sums, the five systems. Then every way
-back to the date, the title screen and its moving pieces, and the checks every kit cartridge owes: every frame 262 lines,
+back, two minutes left alone, buttons at random, the title screen and its moving pieces, and the checks every kit cartridge owes: every frame 262 lines,
 no stray read or write, the stack clear of the variables.
 """
 import calendar, math, os, random, sys
@@ -21,6 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, "kit", "tools"))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
+import vcs                                     # noqa: E402
 from labtest import Lab, report                 # noqa: E402
 from data import MED, MONTHS, SPECIAL, giant, logo, med, special  # noqa: E402
 from font import G, uncells                     # noqa: E402
@@ -115,6 +117,9 @@ class Quick(Game):
 
     def __init__(self, *a):
         super().__init__(*a)
+        self.jump()
+
+    def jump(self):
         m, step, top, end = self.m, self.m.step, self.sym["NuS"] & 0xFFFF, self.sym["HiOff"] & 0xFFFF
         due = [None]
         fixed = m.rom[-2048:]
@@ -156,11 +161,11 @@ def turned(g):
     return 999
 
 
-MENU = ["TELL MY FORTUNE", "NUMBERS IN MY NAME", "MATCH WITH A FRIEND", "SEE THE SUMS AGAIN", "ANOTHER DATE"]
+MENU = ["TELL MY FORTUNE", "NUMBERS IN MY NAME", "MATCH WITH A FRIEND", "SEE THE SUMS AGAIN", "SOMEONE ELSE'S TURN"]
 
 
 def menu_and_reading(g, n, y, m, d):
-    """From the answer: the menu, all six pages, the sums again, then another date."""
+    """From the answer: the menu, all six pages, the sums again, then the title for whoever is next."""
     wrong = []
 
     def expect(what, ok):
@@ -225,7 +230,9 @@ def menu_and_reading(g, n, y, m, d):
     g.frames(6)
     at_menu("the menu's end", 1)
     g.press(fire=True)
-    g.settle()
+    g.frames(60)
+    expect("the last choice does not go to the title", g.z("room") == 2 and g.z("iris") == 9 and g.small(68) in title.SAY)
+    g.start()
     return not wrong, f"{n}: the menu and six pages" + "".join("; WRONG: " + w for w in wrong)
 
 
@@ -262,8 +269,8 @@ def play(job):
             ok, note = False, note + f" the answer {n} is not drawn"
         out.append((ok, f"{y}-{m:02}-{d:02} is {n}{note}"))
         out.append(menu_and_reading(g, n, y, m, d))
-        if g.z("state") != 0 or g.middle() != want:
-            out.append((False, "ANOTHER DATE does not come back to the date"))
+        if g.z("state") != 0 or g.middle() != " 1 JAN 1980 " or g.big() != logo():
+            out.append((False, "the next person's date does not start afresh"))
     fin = []
     g.finish(fin)
     return out, fin, longest
@@ -354,7 +361,7 @@ def couples(job):
                 wrong.append(what + ": the chart")
             if g.middle().split() != ["Y0U", "TW0", str(end)]:
                 wrong.append(what + f": {g.middle()!r}")
-            if [g.small(r) for r in (56, 62, 68, 74)] != [verdict(first, n), "TELL OUR FORTUNE", "ANOTHER FRIEND", "START AGAIN"]:
+            if [g.small(r) for r in (56, 62, 68, 74)] != [verdict(first, n), "TELL OUR FORTUNE", "ANOTHER FRIEND", "BACK TO ME"]:
                 wrong.append(what + ": the lines")
         menu("the chart's screen")
         g.press(fire=True)
@@ -379,16 +386,149 @@ def couples(job):
             g.press(fire=True)
             g.frames(40)
         out.append((not wrong, f"{first} and {n}: {end}" + "".join("; WRONG: " + w for w in wrong)))
-        g.press("D")                            # another friend, and at the end start again
+        g.press("D")                            # another friend, and at the end back to the first person
         if n == friends[-1]:
             g.press("D")
         g.press(fire=True)
         g.settle()
-    if g.small(0) != "WHEN WERE YOU BORN?" or g.z("first"):
-        out.append((False, "START AGAIN does not ask for the first date"))
+    turned(g)
+    out.append((mine(g, first, dates[first]), f"BACK TO ME has {first}'s own menu and date"))
     fin = []
     g.finish(fin)
     return out, fin
+
+
+def mine(g, n, date):
+    """Is this the first person's own menu, with their number, and their date kept for later?"""
+    y, m, d = date
+    return g.z("room") == 1 and not g.z("first") and g.z("total") == n and [g.small(r) for r in (56, 62, 68, 74)] == MENU[:4] \
+        and g.big() == blank_big(n) and g.middle() == " LIFE  PATH " and (g.z("yr") + 1900, g.z("mon"), g.z("day"), g.z("eday")) == (y, m, d, d)
+
+
+def friend_ways(how):
+    """Every way back from a friend to yourself: from their date, their sums, their answer, the adding up, the chart and the reading."""
+    out = []
+    g = Quick(ROM, SYM)
+    g.start()
+    me, n = (1987, 7, 25), life_path(1987, 7, 25)[0]
+    for where in ("date", "sums", "answer", "adding up", "chart", "reading"):
+        g.enter(*me)
+        g.press(fire=True)
+        while g.z("state") != 2:
+            g.press(fire=True)
+        g.settle()
+        g.press(fire=True)
+        g.frames(20)
+        g.press("D")
+        g.press("D")
+        g.press(fire=True)
+        g.settle()
+        hint = g.small(0) == "WHEN WERE THEY BORN?" and g.small(74) == "HOLD FIRE  GO BACK"
+        g.enter(1990, 2, 9)
+        g.settle()
+        if where != "date":
+            g.press(fire=True)
+            g.frames(100)
+        if where not in ("date", "sums"):
+            while g.z("state") != 2:
+                g.press(fire=True)
+            g.settle()
+        if where in ("adding up", "chart", "reading"):
+            g.press(fire=True)
+            g.frames(60)
+        if where in ("chart", "reading"):
+            while g.z("step") != 1:
+                g.press(fire=True)
+            g.frames(400)
+        if where == "reading":
+            g.press(fire=True)
+            turned(g)
+        if how == "hold":
+            for _ in range(200):                # longer than it takes: once is all it goes back
+                g.frame(fire=True)
+            g.frames(20)
+            ok = mine(g, n, me)
+            g.press(**{"reset": True})
+            g.settle()
+        else:
+            g.press(**{how: True})
+            g.settle()
+            ok = True
+        ok = ok and hint and g.z("room") == 0 and g.z("state") == 0 and not g.z("first") and g.middle() == "25 JUL 1987 " and g.big() == logo() \
+            and g.small(0) == "WHEN WERE YOU BORN?" and g.small(74) == ""
+        out.append((ok, f"{how} in a friend's {where} gives you back your own " + ("menu" if how == "hold" else "date")))
+    g.finish(out)
+    return out
+
+
+def left_alone(where):
+    """Two minutes with nothing touched brings the title back, and the next person starts afresh."""
+    g = Quick(ROM, SYM)
+    g.start()
+    out = []
+    if where == "keyboard":
+        to_names(g)
+        typed(g, "ZED")
+    elif where != "date":
+        g.enter(1987, 7, 25)
+        g.press(fire=True)
+        while g.z("state") != 2:
+            g.press(fire=True)
+        g.settle()
+        g.press(fire=True)
+        g.frames(20)
+        if where == "friend":
+            g.press("D")
+            g.press("D")
+            g.press(fire=True)
+            g.settle()
+    start = g.n
+    if where != "date":                         # the date waits it all out; the rest start near the end
+        g.frames(300)
+        skip = 24 - g.z("idle")
+        g.m.ram[g.sym["idle"] & 0x7F] = 24
+        start -= skip * 256
+    while g.z("room") != 2 and g.n < start + 9000:
+        g.frame()
+    took = g.n - start
+    g.frames(60)
+    shown = g.z("iris") == 9 and g.small(68) in title.SAY
+    g.start()
+    out.append((6600 < took < 7300 and shown and g.middle() == " 1 JAN 1980 " and g.big() == logo() and g.small(0) == "WHEN WERE YOU BORN?" and not g.z("first"),
+                f"left alone at the {where}, the title is back after {took / 60:.0f} seconds"))
+    to_names(g)
+    out.append((g.middle() == "_".ljust(12), "and no name is left on the keyboard"))
+    g.finish(out)
+    return out
+
+
+def mash(seed):
+    """Buttons pressed at random, from memory filled at random: nothing may crash, stick or run long."""
+    rnd = random.Random(seed)
+    g = Quick(ROM, SYM)
+    g.run = vcs.Run(g.rom, g.sym, ram_fill="random", seed=seed)
+    g.m = g.run.m
+    for bank in g.m.e3ram[:2]:
+        bank[:] = bytes(rnd.randrange(256) for _ in range(len(bank)))
+    g.jump()
+    rooms, dark, most = set(), 0, 0
+    while g.n < 4000:
+        p, k = rnd.random(), {}
+        if p < .5:
+            k["fire"] = True
+        if p > .42:
+            k["stick"] = rnd.choice(["U", "D", "L", "R", "UR", "DL", "D", "D"])
+        if rnd.random() < .006:
+            k[rnd.choice(["reset", "select"])] = True
+        for on, n in ((k, rnd.choice([1, 1, 2, 3, 5, 30, 70])), ({}, rnd.choice([1, 2, 4, 10, 40, 150]))):
+            for _ in range(n):
+                g.frame(**on)
+                dark = 0 if g.z("iris") else dark + 1
+                most = max(most, dark)
+        rooms.add(g.z("room"))
+    out = [(most < 200 and rooms <= set(range(6)), f"random buttons {seed}: {g.n} frames, in rooms {sorted(rooms)}, never dark for more than {most}")]
+    g.finish(out)
+    return out
 
 
 def to_names(g):
@@ -627,6 +767,9 @@ def ways_back(g, out, places):
     for i, (where, how) in enumerate(ways):
         if i:
             to_names(g)
+            clean = g.middle() == "_".ljust(12)
+        else:
+            clean = True
         typed(g, "ZED")
         if where != "keyboard":
             typed(g, "!")
@@ -644,12 +787,20 @@ def ways_back(g, out, places):
         if how == "hold":
             for _ in range(65):
                 g.frame(fire=True)
-            g.frames(3)
+            g.frames(30)
+            clean = clean and g.z("room") == 1 and [g.small(r) for r in (56, 62, 68, 74)] == MENU[:4] and g.middle() == " LIFE  PATH "
+            g.press("D")                        # the name is still there, and can be added to
+            g.press(fire=True)
+            still(g)
+            clean = clean and g.middle() == "ZED_".ljust(12)
+            typed(g, "A")
+            clean = clean and g.middle() == "ZEDA_".ljust(12)
+            g.press(reset=True)
         else:
             g.press(**{how: True})
         g.settle()
-        out.append((g.z("room") == 0 and g.z("state") == 0 and not g.z("first") and g.big() == logo() and g.middle() == " 1 JAN 1980 "
-                    and not any(any(g.grid()[r]) for r in (5, 6, 7, 19)), f"{how} goes back to the date from a name's {where}"))
+        out.append((clean and g.z("room") == 0 and g.z("state") == 0 and not g.z("first") and g.big() == logo() and g.middle() == " 1 JAN 1980 "
+                    and not any(any(g.grid()[r]) for r in (5, 6, 7, 19)), (f"hold goes back to the menu from a name's {where}, and the name is kept" if how == "hold" else f"{how} goes back to the date from a name's {where}")))
 
 
 def title_screen(how):
@@ -760,21 +911,31 @@ if __name__ == "__main__":
         pick.setdefault(life_path(y, m, d)[0], (y, m, d))
     fast = list(pick.values()) + [(1900, 2, 28), (1900, 1, 1), (2099, 12, 31), (2009, 10, 10), (2004, 2, 29)]
     jobs = [([x], False, x == full[0]) for x in full] + [([x], True, False) for x in fast]     # the first runs every frame in full
+    parts = sys.argv[1:] or ["dates", "pairs", "names"]
+    assert set(parts) <= {"dates", "pairs", "names"}, parts
     results, frames, longest = [], [], 0
-    with ProcessPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) - 2)) as ex:
-        last = ex.submit(controls)
-        first = [ex.submit(title_screen, how) for how in ("fire", "reset", "select")]
+    if "dates" not in parts:
+        jobs = []
+    with ProcessPoolExecutor(max_workers=2 if sys.argv[1:] else max(1, (os.cpu_count() or 2) - 2)) as ex:
+        others = [ex.submit(controls)] if "dates" in parts else []
+        if "pairs" in parts:
+            others += [ex.submit(friend_ways, how) for how in ("hold", "reset", "select")]
+        if "dates" in parts:
+            others += [ex.submit(title_screen, how) for how in ("fire", "reset", "select")]
+        if "names" in parts:
+            others += [ex.submit(left_alone, where) for where in ("date", "menu", "friend", "keyboard")] + [ex.submit(mash, seed) for seed in range(6)]
+            others += [ex.submit(name_controls, i) for i in range(3)]
         # Each pair once, and either of the two first by turns.
         twos = [(a, b) if (i + j) % 2 else (b, a) for i, a in enumerate(NUMBERS) for j, b in enumerate(NUMBERS) if i <= j]
         pair_jobs = []
-        for a in NUMBERS:
+        for a in NUMBERS if "pairs" in parts else ():
             friends = [b for x, b in twos if x == a]
             pair_jobs += [(a, friends[i:i + 3], pick) for i in range(0, len(friends), 3)]
         pairs_done = [ex.submit(couples, j) for j in pair_jobs]
         people = pick_names()
         people.sort(key=len, reverse=True)
-        groups = [people[i::8] for i in range(8)]
-        named = [ex.submit(names, j) for j in groups] + [ex.submit(name_controls, i) for i in range(3)]
+        groups = [people[i::8] for i in range(8)] if "names" in parts else []
+        named = [ex.submit(names, j) for j in groups]
         for out, fin, n in ex.map(play, jobs):
             results += out
             frames += fin
@@ -784,14 +945,15 @@ if __name__ == "__main__":
             results += out
             frames += fin
         read, slowest = set(), 0
-        for f in named[:-3]:
+        for f in named:
             out, fin, pages, n = f.result()
             results += out
             frames += fin
             read |= pages
             slowest = max(slowest, n)
-        results.append((len(read) == 38, f"{len(people)} names read {len(read)} of 38 pages; the longest took {slowest / 60:.0f} seconds to its number"))
-        results += [r for f in named[-3:] + [last] + first for r in f.result()]
+        if groups:
+            results.append((len(read) == 38, f"{len(people)} names read {len(read)} of 38 pages; the longest took {slowest / 60:.0f} seconds to its number"))
+        results += [r for f in others for r in f.result()]
     results += [(all(ok for ok, _ in frames), f"{len(jobs) + len(pair_jobs) + len(groups)} games: 262 lines a frame, reads and writes in bounds, stack clear"
                  + "".join("; " + t for ok, t in frames if not ok))]
     results.append((longest < 60 * 30, f"the longest reveal took {longest / 60:.0f} seconds"))

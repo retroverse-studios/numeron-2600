@@ -93,7 +93,7 @@ MtArrive
 MtInput lda btnNew
         and #$03
         bne .date
-        bit btn                 ; fire held for a second: back to the date
+        bit btn                 ; fire held for a second: back to your own menu
         bmi .held
         lda #0
         sta hold
@@ -101,7 +101,15 @@ MtInput lda btnNew
 .held   inc hold
         lda hold
         cmp #60
-        bcc .go
+        bne .go
+.me     jsr Mine                ; your number and date again, and your menu
+        lda #ST_MENU
+        sta state
+        lda #1
+        sta room
+        lda #$FF
+        sta mmode
+        rts
 .date   lda #ST_BACK
 .leave  sta state
         lda #0
@@ -146,9 +154,12 @@ MtInput lda btnNew
 .choose ldx msel
         beq .read
         dex
-        bne .date
+        bne .back
         lda #ST_PAIR            ; another friend: the first person stays
         bne .leave
+.back   lda #SFX_MOVE
+        jsr Play0
+        jmp .me
 .read   inc mgo
         lda #0
         sta irisT
@@ -414,7 +425,7 @@ MtColours
 .nf     jsr Verdict
         sty bj                  ; 0 the same number, 1 a clash, 2 neither
         ldx #17
-.z      lda MtDist,x
+.z      lda NDist,x
         cmp iris
         bcs .dark
         lda flash
@@ -450,7 +461,7 @@ MtColours
         adc bi
         and #$0F
         tay
-        lda MtRain,y
+        lda NRain,y
         bne .put
 .dark   lda #0
 .put    sta zc+Z_BIG,x
@@ -483,9 +494,7 @@ MtColours
 .out    rts
 
 VerdictCol .byte $1E, $4A, $CA
-MtDist  .byte 8, 7, 6, 5, 4, 3, 2, 1, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8
 MtGrad  .byte $04, $04, $06, $06, $08, $08, $0A, $0C, $0E, $0E, $0C, $0A, $08, $08, $06, $06, $04, $04
-MtRain  .byte $1A, $2A, $3A, $4A, $5A, $6A, $7A, $8A, $9A, $AA, $BA, $CA, $DA, $EA, $FA, $1C
 
 ; Verdict: Y = 0 if the two numbers are the same, 1 if they clash by
 ; tradition (1 and 8, 3 and 7, 4 and 5), 2 if neither.

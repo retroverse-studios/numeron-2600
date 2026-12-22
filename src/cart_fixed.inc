@@ -8,7 +8,9 @@
 ;   NuPut     one byte to the picture
 ;   Peek      one byte of a data slice
 ;   NamePeek, NamePoke   one byte of the second bank of RAM, where name.inc keeps the name
-;   Sound, Play0, Play1   the two voices, for both parts of the program
+;   Sound, Play0, Play1   the two voices, for every part of the program. Sound
+;             also goes to the title when nothing has been touched for two minutes
+;   Mine      the first person's date and number back, after a friend's
 
 ; The zone of each row, by the kernel's index: 79 - row.
 ; Rows 0-5 the top line; 6-17 the middle line; 18-19 the mark; 20-55 the
@@ -181,7 +183,28 @@ Play1   ldx #1
         rts
 
         SUBROUTINE
-Sound   ldx #1
+Sound   lda joy
+        ora btn
+        bne .busy
+        lda frame
+        bne .go
+        inc idle
+        lda idle
+        cmp #IDLE_TURNS
+        bcc .go
+        lda room                ; the title is where it goes
+        cmp #2
+        beq .busy
+        lda #2
+        sta room
+        lda #$FF
+        sta step
+        pla                     ; and this room does no more: back to the kit
+        pla
+        rts
+.busy   lda #0
+        sta idle
+.go     ldx #1
 .v      lda sfxt,x
         beq .next
         dec sfxt,x
@@ -238,6 +261,25 @@ SFX_WIN   = * - SfxTab
 SFX_WIN2  = * - SfxTab          ; under it
         .byte 12, 19, 7, 14, 12, 15, 7, 14, 12, 19, 7, 21, 12, 9, 7, 30,  12, 9, 3, 14,  0, 0, 0, 0
 
+IDLE_TURNS = 28                 ; of 256 frames: two minutes
+
+; Mine: if there is a friend, `first` and the date kept in the second bank are
+; the first person's. Put them back. Either way there is only one person now.
+        SUBROUTINE
+Mine    lda first
+        beq .out
+        bmi .one                ; a name's reading, and no friend
+        sta total
+        ldy #NA_MINE+3
+.d      jsr NamePeek
+        sta.wy day-NA_MINE,y
+        dey
+        cpy #NA_MINE
+        bcs .d
+.one    lda #0
+        sta first
+.out    rts
+
 ; ---------------------------------------------------------------- for a name (name_shared.inc)
 ; Digits: A as hundreds, tens and units in bi, bj and bk. Y = where the first is, 0-2.
         SUBROUTINE
@@ -264,6 +306,7 @@ Digits  ldx #0
         iny
 .out    rts
 
+; Every room's colours use these two: how far each zone is from the middle, and the rainbow.
 NDist   .byte 8, 7, 6, 5, 4, 3, 2, 1, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8
 NRain   .byte $1A, $2A, $3A, $4A, $5A, $6A, $7A, $8A, $9A, $AA, $BA, $CA, $DA, $EA, $FA, $1C
 BigAt   .byte 0, 2, 4           ; the first column of three digits, two, or one

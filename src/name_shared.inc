@@ -20,7 +20,9 @@
 NA_NAME = 0                     ; 24 letters, 0-25. 26 a dash, 27 a space
 NA_NUMS = 24                    ; the numbers of the name, the heart and the face, then
                                 ; the name's in the Chaldean system and in the Kabbalistic
-NA_PILE = 32                    ; how high each pile is
+NA_PILE = 32                    ; how high each pile is, nine of them
+NA_KEEP = 41                    ; how many letters there were before the last key was pressed, to come back to
+NA_MINE = 42                    ; not a name's: your day, month, year and eday, while a friend's are in use
 
 nmode   = step                  ; $FF just arrived, 0 the keyboard, 1 the letters, 2 the sum, 3 the answer, 4 the systems
 nst     = w                     ; what happens next, once all is still: NStage. $FF: nothing
@@ -75,7 +77,7 @@ NmWork  cmp #0
 NmInput lda btnNew
         and #$03
         bne .date
-        bit btn                 ; fire held for a second: back to the date
+        bit btn                 ; fire held for a second: back to the menu
         bmi .held
         lda #0
         sta hold
@@ -83,11 +85,17 @@ NmInput lda btnNew
 .held   inc hold
         lda hold
         cmp #60
-        bcc .go
+        bne .go
+        lda #ST_MENU            ; the name is there to come back to: NA_KEEP
+        ldx #1
+        bne .leave
 .date   lda #ST_BACK
-        sta state
+        ldx #0
+.leave  sta state
+        stx room
+        lda #$FF
+        sta nmode
         lda #0
-        sta room
         sta AUDV0
         sta AUDV1
         ldx #5                  ; dl to dg: nothing of room 0's is waiting to draw

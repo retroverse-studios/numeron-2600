@@ -12,7 +12,7 @@
 ; so most of their variables are used again here.
 
 rmode   = step                  ; $FF just arrived, 0 the menu, 1 a reading
-rpend   = w                     ; what to draw once the picture has shut: 1 a page, 2 the menu
+rpend   = w                     ; what to draw once the picture has shut: 1 a page, 2 the menu, 3 the title
 rl      = nt                    ; bit n: small line n is to draw, as dl
 rlh     = term                  ; and its right half is next
 rbl     = term+1                ; the reading's line to draw next, 0-5. 6: none
@@ -77,12 +77,13 @@ Arrive  ldx #0
         stx rl
         inc rpend
 .out    rts
-.one    lda state               ; back from a name: draw the menu
+.one    lda state               ; back from a name or a friend: draw the menu
         cmp #ST_MENU
         bne .out
         lda #ST_END
         sta state
         stx rl
+        stx irisT
         lda #2
         sta rpend
         rts
@@ -97,7 +98,8 @@ Arrive  ldx #0
 RpInput lda btnNew
         and #$03
         bne .date
-        bit btn                 ; fire held for a second: back to the date
+        bit btn                 ; fire held for a second: back to the date, or to
+                                ; your own menu from a friend's reading or a name's
         bmi .held
         lda #0
         sta hold
@@ -105,7 +107,9 @@ RpInput lda btnNew
 .held   inc hold
         lda hold
         cmp #60
-        bcc .go
+        bne .go
+        lda first
+        bne .me
 .date   lda #ST_BACK
 ; Leave: to room 0, which does what state A asks.
 Leave   sta state
@@ -118,11 +122,17 @@ Leave   sta state
         stx du
         stx dg
         rts
+.me     jsr Mine
+        lda #ST_MENU
+        sta state
+        jmp Arrive
 .go     lda rmode
-        bne Reading
+        beq .menu
+        jmp Reading
+
 
 ; The menu.
-        bit btnNew
+.menu   bit btnNew
         bmi .choose
         lda joyNew
         and #$30
@@ -154,13 +164,22 @@ Leave   sta state
         dex
         beq .match
         dex
-        bne .date
+        bne .next
         lda #ST_AGAIN
         bne Leave
-.match  lda total
+.next   lda #SFX_MOVE           ; someone else's turn: the title, and another coin
+        ldx #3
+        bne Shut
+.match  lda total               ; your number and date are kept while a friend's are asked for
         sta first
+        ldy #NA_MINE+3
+.k      lda.wy day-NA_MINE,y
+        jsr NamePoke
+        dey
+        cpy #NA_MINE
+        bcs .k
         lda #ST_PAIR
-        bne Leave
+        jmp Leave
 .name   lda #4                  ; to name.inc
         sta room
         lda #$FF
@@ -332,12 +351,19 @@ RpStep  lda iris
         sta rbl
         sta dg
         jmp FindPage
-.menu   sta rmode
+.menu   dex
+        bne .title
+        sta rmode
         lda first
         beq .one
         asl
         lda #3                  ; two people: back to match.inc's menu
         adc #0                  ; a name: to name_sum.inc's, by way of name.inc
+        sta room
+        lda #$FF
+        sta rmode
+        rts
+.title  lda #2
         sta room
         lda #$FF
         sta rmode
@@ -381,7 +407,7 @@ RpColours
 .set    sta iris
 .still  ldy rcard
         ldx #17
-.z      lda RpDist,x
+.z      lda NDist,x
         cmp iris
         bcs .dark
         lda rmode
@@ -397,7 +423,7 @@ RpColours
         adc bi
         and #$0F
         tax
-        lda RpRain,x
+        lda NRain,x
         ldx bi
         jmp .put
 .dark   lda #0
@@ -448,8 +474,6 @@ Above   lda rsel
 
 CardHue .byte $10, $90, $50, $C0, $10, $40, $90 ; gold, blue, purple, green; gold, red, blue
 RpLum   .byte $0E, $0E, $0E, $0C, $0C, $0C, $0E, $0E, $0E, $0C, $0C, $0C, $0E, $0E, $0E, $0C, $0C, $0C
-RpDist  .byte 8, 7, 6, 5, 4, 3, 2, 1, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8
-RpRain  .byte $1A, $2A, $3A, $4A, $5A, $6A, $7A, $8A, $9A, $AA, $BA, $CA, $DA, $EA, $FA, $1C
 
 ; ---------------------------------------------------------------- drawing, a piece at a time
 ; The middle line and the giant number come before the reading, because

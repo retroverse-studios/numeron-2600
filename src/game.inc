@@ -40,21 +40,19 @@ UND_TICKS = 34                  ; the mark
 BIG_TICKS = 21                  ; a column of the giant number
 
         SUBROUTINE
-NuInit  lda #1
-        sta day
-        sta mon
-        lda #80
-        sta yr
-        lda #2                  ; to title.inc, which comes back for a date
+NuInit  lda #2                  ; to title.inc, which comes back for a date
         sta room
         lda #$FF
         sta step
         rts
 
-; EnterDate: ask for a date, starting from the last one. EnterPair: a friend's.
+; EnterDate: ask for a date, starting from the last one, and forget the name.
+; EnterPair: a friend's.
 EnterDate
+        jsr Mine
         lda #0
-        sta first
+        ldy #NA_KEEP
+        jsr NamePoke
 EnterPair
         lda #0
         sta state
@@ -71,7 +69,6 @@ EnterPair
         sta sfxt+1
         sta AUDV0
         sta AUDV1
-        sta hold
         ldx #W_BORN
         lda first
         beq .you
@@ -174,27 +171,35 @@ Input   lda btnNew
         beq .sw
 .date   jmp EnterDate
 .sw     lda state
-        bne .on
-        jmp DateInput
-.on     cmp #ST_BACK
+        cmp #ST_BACK
         bcc .show
         beq .date
         lsr                     ; ST_PAIR is odd, ST_AGAIN is not
         bcs .pair
         jmp StartSums
 .pair   jmp EnterPair
-.show   bit btn                 ; fire held for a second: back to the date
+.show   bit btn                 ; fire held for a second goes back
         bmi .held
         lda #0
         sta hold
         beq .run
 .held   inc hold
         lda hold
-        cmp #60
-        bcc .run
-        jmp EnterDate
+        cmp #60                 ; just once: it may still be held when it gets there
+        bne .run
+        lda first
+        bne .me
+        lda state               ; to the date, unless that is where it is
+        bne .date
+        beq .run
+.me     jsr Mine                ; or from a friend's date or sums to your own menu
+        lda #ST_MENU
+        sta state
+        bne .report
 .run    lda state
-        cmp #ST_END
+        bne .on
+        jmp DateInput
+.on     cmp #ST_END
         beq .end
         bit btnNew
         bpl .step
@@ -213,7 +218,7 @@ Input   lda btnNew
         ora dm
         ora dg
         bne .out
-        inc room
+.report inc room
         lda #$FF
         sta step                ; report.inc's rmode: just arrived
         rts
@@ -668,7 +673,7 @@ Colours lda iris
         dec flash
 .nf     ldy part
         ldx #17
-.z      lda Dist,x
+.z      lda NDist,x
         cmp iris
         bcs .dark
         lda flash
@@ -689,7 +694,7 @@ Colours lda iris
         adc bi
         and #$0F
         tax
-        lda Rain,x
+        lda NRain,x
         ldx bi
         jmp .put
 .dark   lda #0
@@ -732,10 +737,8 @@ Colours lda iris
         bpl .i
         rts
 
-Dist    .byte 8, 7, 6, 5, 4, 3, 2, 1, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8
 Grad    .byte $04, $04, $06, $06, $08, $08, $0A, $0C, $0E, $0E, $0C, $0A, $08, $08, $06, $06, $04, $04
 Hue     .byte $30, $C0, $90, $10 ; the day, the month, the year, all together
-Rain    .byte $1A, $2A, $3A, $4A, $5A, $6A, $7A, $8A, $9A, $AA, $BA, $CA, $DA, $EA, $FA, $1C
 
 ; ---------------------------------------------------------------- drawing, a piece at a time
 ; LineUnit: half of the lowest small line that dl asks for.
@@ -754,8 +757,11 @@ LineUnit
         ldy state
         bne .sum
         cpx #4
-        bcs .blank
-        adc #W_HELP1-1          ; carry is clear
+        bcc .help
+        ldy first               ; a friend's date has a fourth line: the way back
+        beq .blank
+        clc
+.help   adc #W_HELP1-1
         bne .words
 .sum    dex                     ; a sum's label, once it has begun
         cpx part

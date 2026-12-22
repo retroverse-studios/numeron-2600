@@ -72,3 +72,16 @@ The model proposed nine coloured bands for NUMERON and twelve for ASTRON, one fo
 - There is now room for one more voice, not two.
 
 **Waiting for Michael.** Is typing a name with the stick quick enough, and do the names make good tunes?
+
+**The audit, the same day.** Michael asked for an audit of the game, and suggestions. The model found no crashes and no wrong sums. The faults were in finding your way about. He said yes to four changes.
+
+**Build 0.6, the same day.** Finding your way about.
+
+- After a match, the menu's last choice is BACK TO ME, with your own number, fortune and date. Before, the friend's date had replaced yours.
+- Holding fire goes back to your menu from anywhere in a match, and the friend's date says so on screen. Before, only RESET and SELECT got out of that screen.
+- Holding fire on the keyboard goes back to the menu and keeps the name.
+- ANOTHER DATE became SOMEONE ELSE'S TURN, which goes back to the fortune teller for another coin. So do two minutes with nothing touched. The next person's date starts from 1 JAN 1980.
+- The tests found two faults in the new code. Holding fire on the keyboard first typed one more letter, and holding it at the name's answer lost the name. Now each key press notes how long the name was before it.
+- The kit's fixed slice has 2 bytes left.
+
+**Waiting for Michael.** Is two minutes the right wait?

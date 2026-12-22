@@ -101,18 +101,18 @@ WORDS = [
     ("BLANK", "", 0), ("BORN", "WHEN WERE YOU BORN?", 0), ("THEY", "WHEN WERE THEY BORN?", 0),
     ("HDAY", "THE DAY", 0), ("HMONTH", "THE MONTH", 0), ("HYEAR", "THE YEAR", 0), ("HALL", "ALL TOGETHER", 0),
     ("HEND", "BEHOLD! THE", 0), ("HMASTER", "A MASTER NUMBER", 0), ("HAGAIN", "FIRE: GO ON", 0),
-    ("HELP1", "UP, DOWN  CHANGE IT", 0), ("HELP2", "LEFT, RIGHT  MOVE", 0), ("HELP3", "FIRE  GO ON", 0),
+    ("HELP1", "UP, DOWN  CHANGE IT", 0), ("HELP2", "LEFT, RIGHT  MOVE", 0), ("HELP3", "FIRE  GO ON", 0), ("HELP4", "HOLD FIRE  GO BACK", 0),
     ("LDAY", "DAY", 1), ("LMONTH", "MONTH", 1), ("LYEAR", "YEAR", 1), ("LALL", "ADD UP", 1),
 ]
 
 # The menu's and the reading's, all centred.
 RWORDS = [("NONE", ""), ("CHOOSE", "WHAT NEXT?"),
           ("MENU1", "TELL MY FORTUNE"), ("MENU2", "NUMBERS IN MY NAME"),
-          ("MENU3", "MATCH WITH A FRIEND"), ("MENU4", "SEE THE SUMS AGAIN"), ("MENU5", "ANOTHER DATE"),
+          ("MENU3", "MATCH WITH A FRIEND"), ("MENU4", "SEE THE SUMS AGAIN"), ("MENU5", "SOMEONE ELSE'S TURN"),
           ("HOW", "UP, DOWN, THEN FIRE"), ("PAIR", "THE TWO OF YOU"), ("MADD", "YOU AND YOUR FRIEND"),
           ("MTOP1", "BEHOLD! THE NUMBER FOR"), ("MTOP2", "GOLD YOU, BLUE FRIEND"), ("MTOP3", "UP, DOWN, THEN FIRE"),
           ("SAME", "TWO OF A KIND!"), ("CLASH", "THESE NUMBERS CLASH"), ("NEITHER", "NO CLASH HERE"),
-          ("MMENU1", "TELL OUR FORTUNE"), ("MMENU2", "ANOTHER FRIEND"), ("MMENU3", "START AGAIN"),
+          ("MMENU1", "TELL OUR FORTUNE"), ("MMENU2", "ANOTHER FRIEND"), ("MMENU3", "BACK TO ME"),
           ("PAGE1", "PAGE 1 OF 2"), ("PAGE2", "PAGE 2 OF 2"), ("HELP1", "UP, DOWN  TURN PAGE"), ("HELP2", "LEFT, RIGHT  NEXT CARD"),
           ("BACK", "FIRE: GO BACK"), ("NAME", "WHAT YOUR NAME SAYS"),
           ("NPAGE1", "PAGE 1 OF 3"), ("NPAGE2", "PAGE 2 OF 3"), ("NPAGE3", "PAGE 3 OF 3"),

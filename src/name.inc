@@ -83,7 +83,9 @@ NmArrive
         lda #ST_END
         sta state
         rts
-.new    stx nlen
+.new    ldy #NA_KEEP            ; the name that was here before, or none
+        jsr NamePeek
+        sta nlen
         rts
 
 ; ---------------------------------------------------------------- the keyboard
@@ -134,7 +136,10 @@ Keys    bit btnNew
 .let    sta krep
 .out    rts
 
-.take   ldx kx
+.take   lda nlen                ; if fire is being held to leave, this key does not count
+        ldy #NA_KEEP
+        jsr NamePoke
+        ldx kx
         cpx #9
         bne .letter
         ldy ky
