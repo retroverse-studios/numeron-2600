@@ -7,11 +7,13 @@ entered as a player would, some of them at the ends of months and years, and
 the sums watched to the answer, some at full length and some hurried with
 fire. What is read off the screen is compared with the model: the date, the
 steps of all four sums, and the giant number dot for dot. Then the menu, and
-every page of every number's reading, against tools/fortune.py. Then every way
+every page of every number's reading, against tools/fortune.py. Then all 66
+pairs of numbers: the sum, the chart dot for dot, the verdict and both pages,
+against tools/pairs.py. Then every way
 back to the date, the title screen and its moving pieces, and the checks every kit cartridge owes: every frame 262 lines,
 no stray read or write, the stack clear of the variables.
 """
-import calendar, os, random, sys
+import calendar, math, os, random, sys
 from concurrent.futures import ProcessPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -23,7 +25,8 @@ from data import MED, MONTHS, giant, logo, med  # noqa: E402
 from font import G, uncells                     # noqa: E402
 from model import life_path                     # noqa: E402
 import title                                   # noqa: E402
-from fortune import CARDS, FORTUNE, wrap        # noqa: E402
+from fortune import CARDS, FORTUNE, NUMBERS, wrap  # noqa: E402
+from pairs import PAIRS, TOGETHER, together, verdict  # noqa: E402
 
 GLYPH = {tuple(rows): ch for ch, rows in G.items()}
 MEDIUM = {tuple(map(tuple, med(ch))): ch for ch in reversed(MED)}     # reversed: 0 and O are one shape, read as 0
@@ -43,9 +46,17 @@ class Game(Lab):
         self.settle()
         self.frames(20)
 
+    seen = (-1, None)
+
+    def frame(self, *a, **k):
+        assert self.n < 20000, "a test has lost its way"
+        super().frame(*a, **k)
+
     def grid(self):
-        lit = self.picture()
-        return [[(x, y) in lit for x in range(96)] for y in range(80)]
+        if self.seen[0] != self.n:              # once a frame is enough
+            lit = self.picture()
+            self.seen = (self.n, [[(x, y) in lit for x in range(96)] for y in range(80)])
+        return self.seen[1]
 
     def small(self, top):
         g = self.grid()
@@ -94,6 +105,37 @@ class Game(Lab):
             assert self.z(name) == want, (name, want)
 
 
+class Quick(Game):
+    """A game that jumps over the picture: 80 rows of 152 cycles, whatever is
+    drawn, which every Game runs in full. One frame in 25 is run in full here
+    too, to see that the jump lands where the kernel does. The kit's waits for
+    the timer are cut short by whole turns of their loop."""
+
+    def __init__(self, *a):
+        super().__init__(*a)
+        m, step, top, end = self.m, self.m.step, self.sym["NuS"] & 0xFFFF, self.sym["HiOff"] & 0xFFFF
+        due = [None]
+        fixed = m.rom[-2048:]
+        waits = {0xF800 + i for i in range(2040) if fixed[i:i + 4] == b"\xAD\x84\x02\x30" and fixed[i + 5:i + 7] == b"\xD0\xF9"}
+        assert len(waits) == 2, "the kit's two waits for the timer"
+
+        def quick():
+            if m.pc == top and due[0] is None:
+                due[0] = m.clk + 80 * 152 + 2
+                if self.n % 25:
+                    m.clk, m.pc, m.a, m.y = due[0], end, 0, 0xFF
+                    due[0] = None
+            elif m.pc == end:
+                assert m.clk == due[0] or due[0] is None, "the picture did not take 80 rows of 152 cycles"
+                due[0] = None
+            elif m.pc in waits:                 # lda INTIM, bmi, bne: 9 cycles a turn, and nothing else happens
+                left = m._timer_expires_at() - m.clk
+                if m.t_armed and left > 300:
+                    m.clk += (left - 200) // 9 * 9
+            step()
+        m.step = quick
+
+
 def blank_big(n):
     out = [[False] * 96 for _ in range(36)]
     parts = [(n, 32)] if n < 10 else [(n // 10, 16), (n % 10, 48)]
@@ -122,7 +164,7 @@ def menu_and_reading(g, n, y, m, d):
 
     def at_menu(what):
         got = [g.small(r) for r in (0, 56, 62, 68, 74)]
-        expect(f"{what} reads {got}", got == ["WHAT NEXT?", "TELL MY FORTUNE", "SEE THE SUMS AGAIN", "ANOTHER DATE", "UP, DOWN, THEN FIRE"]
+        expect(f"{what} reads {got}", got == ["WHAT NEXT?", "TELL MY FORTUNE", "MATCH WITH A FRIEND", "SEE THE SUMS AGAIN", "ANOTHER DATE"]
                and g.big() == blank_big(n) and g.middle() == " LIFE  PATH ")
 
     def at_page(card, page):
@@ -159,6 +201,7 @@ def menu_and_reading(g, n, y, m, d):
     turned(g)
     at_menu("the menu after the reading")
     g.press("D")
+    g.press("D")
     g.press(fire=True)
     for _ in range(12):
         g.press(fire=True)
@@ -181,7 +224,7 @@ def menu_and_reading(g, n, y, m, d):
 def play(job):
     """Enter some dates and check each. Returns (ok, text) lists."""
     dates, hurry = job
-    g = Game(ROM, SYM)
+    g = (Quick if hurry else Game)(ROM, SYM)
     g.start()
     out, longest = [], 0
     if g.big() != logo():
@@ -216,6 +259,127 @@ def play(job):
     fin = []
     g.finish(fin)
     return out, fin, longest
+
+
+def chart(a, b):
+    """The three waves as 36 rows of 96, from the app's rule: as many cycles as the number, 11 as 2 and 22 as 4."""
+    fa, fb = ((n - 1) % 9 + 1 for n in (a, b))
+    out = [[False] * 96 for _ in range(36)]
+
+    def level(top, k):
+        return int(top / 2 * (1 + math.sin(2 * math.pi * (k % 96) / 96)) + 0.5)
+    for bottom, at in ((6, lambda x: level(6, fa * x)), (14, lambda x: level(6, fb * x)),
+                       (35, lambda x: level(9, fa * x) + level(9, fb * x))):
+        was = at(0)
+        for x in range(96):
+            now = at(x)
+            for h in range(min(was, now), max(was, now) + 1):
+                out[bottom - h][x] = True
+            was = now
+    return out
+
+
+def couples(job):
+    """One person, and a friend of each number in turn. Dates are poked in, to save time."""
+    first, friends, dates = job
+    g = Quick(ROM, SYM)
+    g.start()
+    out = []
+
+    def answer(n):
+        y, m, d = dates[n]
+        for name, v in (("day", d), ("eday", d), ("mon", m), ("yr", y - 1900)):
+            g.m.ram[g.sym[name] & 0x7F] = v
+        g.press("U")                            # so that the date is drawn again,
+        g.press("D")
+        while g.z("field") < 2:
+            g.press("R")
+        g.press(fire=True)
+        for _ in range(400):
+            if g.z("state") == 2:
+                break
+            g.press(fire=True)
+        g.settle()
+        g.frames(3)
+        return g.z("total") == n
+
+    ok = answer(first)
+    g.press(fire=True)
+    g.frames(20)
+    g.press("D")
+    g.press(fire=True)
+    g.settle()
+    for k, n in enumerate(friends):
+        wrong = [] if ok else ["the first number"]
+        if g.small(0) != "WHEN WERE THEY BORN?" or g.z("first") != first:
+            wrong.append("the friend's date is not asked for")
+        if not answer(n):
+            wrong.append("the friend's number")
+        g.press(fire=True)
+        steps, sums = together(first, n), []
+        for f in range(1500):
+            g.frame(fire=k % 3 > 0 and f % 8 in (4, 5))     # hurry two in three
+            if g.z("step") == 1:
+                break
+            if g.z("w") == 4 and not g.z("term", 1) and not g.z("dg"):
+                a, b, c = g.z("target"), g.z("target", 1), g.z("target", 2)
+                if (a, b, c) not in sums:
+                    sums.append((a, b, c))
+                    if g.middle().strip() != f"{a}+{b}={c}":
+                        wrong.append(f"the sum reads {g.middle()!r}")
+                    if c < 100 and g.big() != blank_big(c):
+                        wrong.append(f"the giant {c}")
+        if sums != steps:
+            wrong.append(f"the sums {sums}, not {steps}")
+        end = steps[-1][2]
+        for _ in range(500):
+            if k % 3:                           # and for those, no waiting for the sounds
+                for v in ("sfx", "sfxt"):
+                    g.m.ram[g.sym[v] & 0x7F] = g.m.ram[(g.sym[v] & 0x7F) + 1] = 0
+            g.frame()
+            if g.z("target", 23) == 12 and not g.z("nt"):
+                break
+
+        def menu(what):
+            if g.big() != chart(first, n):
+                wrong.append(what + ": the chart")
+            if g.middle().split() != ["Y0U", "TW0", str(end)]:
+                wrong.append(what + f": {g.middle()!r}")
+            if [g.small(r) for r in (56, 62, 68, 74)] != [verdict(first, n), "TELL OUR FORTUNE", "ANOTHER FRIEND", "START AGAIN"]:
+                wrong.append(what + ": the lines")
+        menu("the chart's screen")
+        g.press(fire=True)
+        turned(g)
+        pages = [wrap(PAIRS[min(first, n), max(first, n)]), wrap(TOGETHER[end])]
+        for stick, p in (("", 0), ("D", 1), ("D", 1), ("L", 0), ("R", 1), ("U", 0)):
+            if stick:
+                g.press(stick)
+                turned(g)
+            got = [g.small(r) for r in range(20, 56, 6)]
+            if got != pages[p] or g.small(62) != f"PAGE {p + 1} OF 2" or g.middle().split() != ["Y0U", "TW0"] or g.small(74):
+                wrong.append(f"page {p + 1} reads {got}")
+        if k == 0:                              # back to the chart once: it is drawn again
+            g.press(fire=True)
+            g.frames(30)
+            for _ in range(500):
+                g.frame()
+                if g.z("room") == 3 and g.z("step") == 1 and g.z("target", 23) == 12:
+                    break
+            menu("back from the reading")
+        else:
+            g.press(fire=True)
+            g.frames(40)
+        out.append((not wrong, f"{first} and {n}: {end}" + "".join("; WRONG: " + w for w in wrong)))
+        g.press("D")                            # another friend, and at the end start again
+        if n == friends[-1]:
+            g.press("D")
+        g.press(fire=True)
+        g.settle()
+    if g.small(0) != "WHEN WERE YOU BORN?" or g.z("first"):
+        out.append((False, "START AGAIN does not ask for the first date"))
+    fin = []
+    g.finish(fin)
+    return out, fin
 
 
 def title_screen():
@@ -330,12 +494,23 @@ if __name__ == "__main__":
     with ProcessPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) - 2)) as ex:
         last = ex.submit(controls)
         first = ex.submit(title_screen)
+        # Each pair once, and either of the two first by turns.
+        twos = [(a, b) if (i + j) % 2 else (b, a) for i, a in enumerate(NUMBERS) for j, b in enumerate(NUMBERS) if i <= j]
+        pair_jobs = []
+        for a in NUMBERS:
+            friends = [b for x, b in twos if x == a]
+            pair_jobs += [(a, friends[i:i + 3], pick) for i in range(0, len(friends), 3)]
+        pairs_done = [ex.submit(couples, j) for j in pair_jobs]
         for out, fin, n in ex.map(play, jobs):
             results += out
             frames += fin
             longest = max(longest, n)
+        for f in pairs_done:
+            out, fin = f.result()
+            results += out
+            frames += fin
         results += last.result() + first.result()
-    results += [(all(ok for ok, _ in frames), f"{len(jobs)} games: 262 lines a frame, reads and writes in bounds, stack clear"
+    results += [(all(ok for ok, _ in frames), f"{len(jobs) + len(pair_jobs)} games: 262 lines a frame, reads and writes in bounds, stack clear"
                  + "".join("; " + t for ok, t in frames if not ok))]
     results.append((longest < 60 * 30, f"the longest reveal took {longest / 60:.0f} seconds"))
     report(results)

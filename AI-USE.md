@@ -4,14 +4,14 @@ Some people in the Atari 2600 scene would rather not play or support work made w
 
 ## Where the project is
 
-Build 0.3, made on 2026-12-22: the title screen, the date, the sums, the Life Path number, a menu and the fortunes. Comparing two people, and names, have not been started.
+Build 0.4, made on 2026-12-22: the title screen, the date, the sums, the Life Path number, a menu, the fortunes, and two people compared. Names have not been started.
 
 ## What generative AI models did
 
 - **Design.** Wrote the brief, the journal and the README. Proposed the nine coloured bands, the digits collapsing on screen, the three readings on the joystick, and building this cartridge before ASTRON.
 
 - **Code.** Wrote the program in assembly, and the Python that makes its pictures and words. The display and copying routines come from our *Many Worlds* and the studio's lab kit, which were also written with generative AI models.
-- **Words.** Wrote the 66 pages of fortunes. What each number is said to mean, with its tarot card, planet and colour, comes from our NUMERON app, whose text was also written with generative AI models.
+- **Words.** Wrote the 66 pages of fortunes for one person, and 78 more for two. What each number is said to mean, with its tarot card, planet and colour, comes from our NUMERON app, whose text was also written with generative AI models.
 - **Art and sound.** Drew the title screen, the giant digits and the lettering as shapes in a script, and chose the colours and sounds.
 - **Tests.** Wrote the checks described below.
 
@@ -31,7 +31,7 @@ Numerology itself, which is an old tradition with many authors. The picture's me
 
 - I will play it in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. I also have an UnoCart and a Wi-Fi cartridge and plan to test on those.
 - I check the work by playing it. I do not review the code line by line; the automated checks below do that job.
-- `make test` drives the cartridge with the joystick in a model of the console's processor. It enters 21 dates, watches the sums to the end, and compares the steps and the giant number on screen with a Python copy of the rules. It reads every page of every fortune off the screen, and compares the title screen dot for dot. It also checks the ways back to the date, and that every frame is 262 lines.
+- `make test` drives the cartridge with the joystick in a model of the console's processor. It enters 21 dates, watches the sums to the end, and compares the steps and the giant number on screen with a Python copy of the rules. It reads every page of every fortune off the screen, and compares the title screen dot for dot. It matches all 66 pairs of numbers and checks the sum, the waves and both pages of each. It also checks the ways back to the date, and that every frame is 262 lines.
 - `make test-app` compares that Python copy with the NUMERON app's own code for every day from 1900 to 2099.
 
 Mistakes may remain. If you find one, please [open an issue](https://github.com/retroverse-studios/numeron-2600/issues) or send a pull request.

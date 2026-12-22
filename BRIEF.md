@@ -47,9 +47,9 @@ Michael's idea, 2026-12-22: a carnival fortune teller. Built the same day: the m
 
 ## The readings
 
-Built 2026-12-22 for the Life Path: eleven numbers (33 cannot come from a date) by three cards by two pages of six lines, 66 pages in the voice of a fairground fortune machine. They are in `tools/fortune.py`, and pack to 3.6K of the 32K.
+Built 2026-12-22 for the Life Path: eleven numbers (33 cannot come from a date) by three cards by two pages of six lines, 66 pages in the voice of a fairground fortune machine. They are in `tools/fortune.py`. With the 78 pages for two people they pack to about 8K of the 32K.
 
-Michael would like more than one voice. A second and a third, solemn and dry, would be about the same size each, and there is room for both.
+Michael would like more than one voice. A second and a third, solemn and dry, would be under 4K each for one person's readings, and there is room for both. There is not room for the pairs in three voices as well.
 
 ## Controls
 
@@ -67,7 +67,7 @@ Michael would like more than one voice. A second and a third, solemn and dry, wo
 1. A Python model of the sums, checked against the app's own code. Done 2026-12-22.
 2. The date entry and the reveal on the console, with sound. Built 2026-12-22, build 0.1. Michael plays it and judges whether the reveal is fun before anything else is built.
 3. The menu and the readings, a page at a time. Built 2026-12-22, build 0.2.
-4. Two people compared, from two birth dates: the app adds the two Life Paths, and names the pairs that clash by tradition (1 and 8, 4 and 5, 3 and 7).
+4. Two people compared, from two birth dates. Built 2026-12-22, build 0.4. By the app's rules the two Life Paths are added, and three pairs clash by tradition (1 and 8, 4 and 5, 3 and 7). The chart is the app's resonance scope: a wave for each person and one for both. As in the app there is no score. Each of the 66 pairs has a page of its own (`tools/pairs.py`), and so has each number a pair can make.
 5. The name entry, then the five systems side by side, and the nine bands.
 6. The other voices.
 7. Manual, web page. The title screen was built early, 2026-12-22.

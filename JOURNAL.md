@@ -46,3 +46,14 @@ The model proposed nine coloured bands for NUMERON and twelve for ASTRON, one fo
 - The eyes look about and blink, and the number in the ball changes each second. Fire turns the coin on its edge and drops it in, and the ball flashes.
 - The tests compared the screen dot for dot and found a stray dot: looking left, an eye slid out of the strip that is redrawn.
 - The name on the sign was too cramped to read at first. The letters were spread out and the ornaments beside them removed.
+
+**His answer.** Michael: "Looks good, not too scary, friendly. Start on comparing two people."
+
+**Build 0.4, the same day.** MATCH WITH A FRIEND.
+
+- The friend's date gets the same reveal. Then the two numbers are added, counting up a note at a time, until one number is left.
+- For the chart the model used the app's own resonance scope: each number is a wave with that many cycles across the screen. Rows of colour suit it: yours is gold, your friend's is blue, and the two together are green, red if the pair clashes, or a rainbow if they are the same. Each wave hums a note while it draws. The app gives no score, on purpose, and neither does the cartridge.
+- Every pair has a page of its own, 66 of them, so two friends rarely read the same words twice.
+- The tests cover every pair. They became slow, so the pair tests jump over the drawing of the picture, which always takes the same time, and check that the jump lands in the right place.
+
+**Waiting for Michael.** The sound of the two notes, and whether the pairs are funny.

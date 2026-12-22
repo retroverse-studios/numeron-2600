@@ -57,3 +57,6 @@ sfxt    ds 2
 ; The reading, in report.inc: the packed words' place.
 rsrc    ds 2
 rslice  ds 1
+; Two people compared, in match.inc.
+first   ds 1                    ; the first person's Life Path. 0: there is only one
+both    ds 1                    ; what the two add up to, reduced

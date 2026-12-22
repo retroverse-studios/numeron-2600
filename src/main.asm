@@ -4,7 +4,8 @@
 ; of RAM for a picture of 96 by 80 dots. The program is the kit's room 0, in
 ; slice 0; what follows the answer is room 1, in slice 3. Slices 1 and 2 are
 ; pictures and words, made by tools/data.py, the
-; title screen is room 2, in slice 4, and the fortune starts at slice 5.
+; title screen is room 2, in slice 4, two people compared are room 3, in
+; slice 5, and the words of every fortune start at slice 6.
 
         processor 6502
 
@@ -14,7 +15,8 @@ SL_PICS         = 1
 SL_WORDS        = 2
 SL_REPORT       = 3             ; room 1: the menu and the reading
 SL_TITLE        = 4             ; room 2: the title screen
-SL_FORTUNE      = 5             ; and the reading's words, from here on
+SL_MATCH        = 5             ; room 3: two people compared
+SL_FORTUNE      = 6             ; and the reading's words, from here on
 
 KIT_SCANLINES   = 1             ; a picture that does not flicker
 KIT_NO_MULTIPLY = 1
@@ -62,10 +64,16 @@ ZPEND
         include "title.inc"
         ECHO "slice 4, the title:", [$F800 - *]d, "bytes free"
 
+        org SL_MATCH * $800
+        rorg $F000
+        include "match.inc"
+        ECHO "slice 5, two people:", [$F800 - *]d, "bytes free"
+
         include "fortune.inc"   ; its own slices
 
         org (SL_FORTUNE + FORTUNE_SLICES) * $800
         rorg $F000
         ds (SLICES - 1 - SL_FORTUNE - FORTUNE_SLICES) * $800, $FF
 
+        SUBROUTINE              ; the kit's local labels start afresh
         include "kit_fixed.inc"

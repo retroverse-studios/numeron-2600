@@ -4,7 +4,7 @@ A numerology toy for the **Atari 2600**. Enter a birth date and a name, watch th
 
 The sums are real. The meaning belongs to the tradition, and nothing here predicts anything.
 
-**Status, 2026-12-22:** build 0.3. A tin fortune teller takes your coin. The cartridge asks for a birth date, adds the digits up on screen, gives the Life Path number, and tells your fortune: three cards of two pages for each number. Comparing two people and entering names come later.
+**Status, 2026-12-22:** build 0.4. A tin fortune teller takes your coin. The cartridge asks for a birth date, adds the digits up on screen, gives the Life Path number, and tells your fortune: three cards of two pages for each number. Then it can match you with a friend. Names come later.
 
 ## Play it
 
@@ -13,7 +13,8 @@ The sums are real. The meaning belongs to the tradition, and nothing here predic
 - **The title.** Fire drops a coin in the slot.
 - **The date.** Up and down change the day, the month or the year; hold to go faster. Left and right move between them. Fire goes on.
 - **The sums.** They play by themselves. Fire hurries them. Fire held for a second goes back to the date, as RESET and SELECT do.
-- **The answer.** Fire opens a menu: up and down choose, fire takes the choice. Tell my fortune, see the sums again, or another date.
+- **The answer.** Fire opens a menu: up and down choose, fire takes the choice. Tell my fortune, match with a friend, see the sums again, or another date.
+- **A friend.** Enter their date. The two Life Paths are added up, and each becomes a wave, with a third for the two together. It is not a score. Then a fortune for the pair, another friend, or start again.
 - **The fortune.** Down and up turn the pages and run on from card to card. Left and right change the card: LIGHT, TRUTH or SHADOW. Fire goes back to the menu, and fire held for a second goes back to the date.
 
 ## Build
@@ -28,7 +29,8 @@ Needs dasm and Python 3.11 or later. `make` builds it, `make test` checks it, an
 | [`src/game.inc`](src/game.inc) | The date, the sums and the answer |
 | [`src/title.inc`](src/title.inc), [`tools/title.py`](tools/title.py) | The title screen, and its picture |
 | [`src/report.inc`](src/report.inc) | The menu and the fortune |
-| [`tools/fortune.py`](tools/fortune.py) | The words of every fortune |
+| [`src/match.inc`](src/match.inc) | Two people compared |
+| [`tools/fortune.py`](tools/fortune.py), [`tools/pairs.py`](tools/pairs.py) | The words of every fortune |
 | [`kit/KIT.md`](kit/KIT.md) | The studio's lab kit, which it is built on |
 | [`JOURNAL.md`](JOURNAL.md) | How it came about, step by step |
 | [`AI-USE.md`](AI-USE.md) | What generative AI models made, what Michael did, and how the work is checked |

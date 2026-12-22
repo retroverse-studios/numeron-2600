@@ -3,7 +3,8 @@
 ; The menu keeps the giant number on show, with three choices under it. The
 ; reading has three cards, LIGHT, TRUTH and SHADOW, of two pages each. Down
 ; and up turn the pages, and run on from card to card; left and right change
-; the card. The words are packed: tools/fortune.py.
+; the card. The words are packed: tools/fortune.py. For two people, match.inc
+; sends for a reading of one card, YOU TWO.
 ;
 ; game.inc gets here by adding 1 to `room`, with rmode $FF, and Leave goes
 ; back. The picture is not cleared between them. The sums are over by now,
@@ -16,8 +17,8 @@ rlh     = term                  ; and its right half is next
 rbl     = term+1                ; the reading's line to draw next, 0-5. 6: none
 rbs     = term+2                ; 0 unpack it, 1 its left half, 2 its right
 rm      = term+3                ; columns of the middle line still to draw
-rsel    = ti                    ; the menu's choice, 0-2
-rcard   = field                 ; 0 light, 1 truth, 2 shadow
+rsel    = ti                    ; the menu's choice, 0-3
+rcard   = field                 ; 0 light, 1 truth, 2 shadow, 3 the two of you
 rpage   = rep                   ; 0 or 1
 buf     = target                ; 24 bytes, to du: a line of the reading, unpacked
         IF buf + 24 > dg
@@ -37,7 +38,8 @@ RpWork  cmp #0
         jsr Arrive
 .here   jsr RpInput
         lda room                ; gone back?
-        beq .out
+        cmp #1
+        bne .out
         jsr RpStep
         jsr RpColours
 .units  lda rmode               ; $FF: here for half a frame, and nothing is set yet
@@ -45,6 +47,7 @@ RpWork  cmp #0
         jmp RpUnits
 .out    rts
 
+        SUBROUTINE
 Arrive  ldx #0
         stx rmode
         stx rsel
@@ -59,6 +62,21 @@ Arrive  ldx #0
         sta rl
         lda #R_CHOOSE
         sta head
+        lda first
+        beq .out
+        lda state               ; two people: from match.inc, for their reading,
+        cmp #ST_READ
+        bne .match
+        lda #3
+        sta rcard
+        stx rpage
+        stx rl
+        inc rpend
+.out    rts
+.match  lda #3                  ; or on the way there, after the second answer
+        sta room
+        lda #$FF
+        sta rmode
         rts
 
 ; ---------------------------------------------------------------- the controls
@@ -95,26 +113,33 @@ Leave   sta state
         bmi .choose
         lda joyNew
         and #$30
-        beq .none
-        ldx rsel
+        bne .move
+        jmp Turnover
+.move   ldx rsel
         and #$20
         beq .up
         inx
-        cpx #3
+        cpx #4
         bcc .set
         ldx #0
         beq .set
 .up     dex
         bpl .set
-        ldx #2
+        ldx #3
 .set    stx rsel
         lda #SFX_MOVE
         jmp Play0
 .choose ldx rsel
         beq .read
         dex
+        beq .match
+        dex
         bne .date
         lda #ST_AGAIN
+        bne Leave
+.match  lda total
+        sta first
+        lda #ST_PAIR
         bne Leave
 .read   stx rcard
         stx rpage
@@ -125,7 +150,6 @@ Shut    stx rpend
         stx irisT
         stx endt
         jmp Play0
-.none   rts
 
 ; The reading.
         SUBROUTINE
@@ -136,6 +160,8 @@ Reading bit btnNew
         bne Shut
 .stick  ldx rcard
         lda joyNew
+        cpx #3
+        bcs .pair
         asl
         bcs .right
         bmi .left
@@ -172,34 +198,64 @@ Reading bit btnNew
         ldx #1
         bne Shut
 
-; Turnover: the reading's top line takes turns.
+; Two people: one card, and every way turns its page.
+.pair   and #$F0
+        beq Turnover
+        and #$A0                ; right or down: the second
+        beq .p
+        lda #1
+.p      cmp rpage
+        beq .stop
+        bne .new
+
+; Turnover: the top line takes turns.
 Turnover
         inc endt
         lda endt
         and #$7F
         bne .out
-        lda head
-        cmp #R_BACK
-        beq .num
-        lda #R_BACK
+        ldx #R_BACK
+        lda rmode
+        bne .read
+        ldx #R_HOW
+.read   cpx head
+        beq .main
+        stx head
         bne .put
-.num    jsr NumIdx
-        txa
-        clc
-        adc #R_NUM
-.put    sta head
+.main   jsr MainHead
+.put
         lda rl
         ora #1
         sta rl
 .out    rts
 
-; NumIdx: the Life Path's place in the list of numbers, in X.
-NumIdx  ldx total
+; MainHead: the top line's own words.
+        SUBROUTINE
+MainHead
+        lda #R_CHOOSE
+        ldx rmode
+        beq .put
+        lda #R_PAIR
+        ldx first
+        bne .put
+        lda total
+        jsr NumIdx
+        txa
+        clc
+        adc #R_NUM
+.put    sta head
+        rts
+
+; NumIdx: number A's place in the list of numbers, in X: 1 to 9, 11, 22, 33.
+NumIdx  tax
         dex
         cpx #9
         bcc .x
-        cpx #20
         ldx #9
+        cmp #22
+        bcc .x
+        inx
+        cmp #33
         bcc .x
         inx
 .x      rts
@@ -226,11 +282,7 @@ RpStep  lda iris
         ora rl
         bne .lines
 .all    inc rmode
-        jsr NumIdx
-        txa
-        clc
-        adc #R_NUM
-        sta head
+        jsr MainHead
         lda #$1F
 .lines  sta rl
         lda #0
@@ -238,7 +290,14 @@ RpStep  lda iris
         sta dg
         jmp FindPage
 .menu   sta rmode
-        lda #6
+        lda first
+        beq .one
+        lda #3                  ; two people: back to match.inc's menu
+        sta room
+        lda #$FF
+        sta rmode
+        rts
+.one    lda #6
         sta rbl
         lda #12
         sta dg
@@ -313,8 +372,6 @@ RpColours
         bne .read
         lda #$1C
         sta zc+Z_MID
-        lda #$98                ; how to choose, in blue
-        sta zc+Z_LINE+3
         ldx rsel
         lda frame
         and #$10
@@ -330,7 +387,7 @@ RpColours
         sta zc+Z_LINE+1
         rts
 
-CardHue .byte $10, $90, $50     ; gold, blue, purple
+CardHue .byte $10, $90, $50, $C0 ; gold, blue, purple, green
 RpLum   .byte $0E, $0E, $0E, $0C, $0C, $0C, $0E, $0E, $0E, $0C, $0C, $0C, $0E, $0E, $0E, $0C, $0C, $0C
 RpDist  .byte 8, 7, 6, 5, 4, 3, 2, 1, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8
 RpRain  .byte $1A, $2A, $3A, $4A, $5A, $6A, $7A, $8A, $9A, $AA, $BA, $CA, $DA, $EA, $FA, $1C
@@ -396,7 +453,7 @@ RpMid   dec rm
         ldx rm
         jmp NuCol
 
-Times12 .byte 0, 12, 24, 36
+Times12 .byte 0, 12, 24, 36, 48
 
 ; RpBig: the next column of the giant number, as BigUnit in game.inc.
         SUBROUTINE
@@ -446,10 +503,15 @@ RpBig   dec dg
 
 RpT36   .byte 0, 36, 72, 108
 
-; FindPage: rsrc to the page's words, and rslice to their slice.
+; FindPage: rsrc to the page's words, and rslice to their slice. Pages come
+; six to a number; then one to a pair, 1 and 1, 1 and 2, 2 and 2, 1 and 3 and
+; so on; then one to each number a pair can make.
         SUBROUTINE
 FindPage
-        jsr NumIdx              ; six pages a number
+        lda first
+        bne .two
+        lda total
+        jsr NumIdx
         stx bi
         txa
         asl
@@ -457,14 +519,48 @@ FindPage
         adc rcard
         asl
         adc rpage
+        bpl .got
+.two    lda rpage
+        beq .pair
+        lda both
+        jsr NumIdx
+        txa
+        clc
+        adc #PG_TOGETHER
+        bne .got
+.pair   lda first
+        jsr NumIdx
+        stx bi
+        lda total
+        jsr NumIdx
+        cpx bi                  ; the larger to X, the smaller to bi
+        bcs .big
+        lda bi
+        stx bi
         tax
-        lda PageLo,x
-        sta rsrc
-        lda PageHi,x
-        sta rsrc+1
-        lda PageSl,x
-        sta rslice
+.big    lda #PG_PAIRS
+        clc
+        adc bi
+        adc Triangle,x
+.got    tay                     ; the lists of where pages are lead the first slice
+        lda #SL_FORTUNE
+        sta dslice
+        ldx #2
+.l      lda ListLo,x
+        sta sptr
+        lda ListHi,x
+        sta sptr+1
+        stx bj
+        jsr Peek
+        ldx bj
+        sta rsrc,x              ; rsrc, rsrc+1 and rslice
+        dex
+        bpl .l
         rts
+
+Triangle .byte 0, 1, 3, 6, 10, 15, 21, 28, 36, 45, 55
+ListLo  .byte <PageLo, <PageHi, <PageSl
+ListHi  .byte >PageLo, >PageHi, >PageSl
 
 ; Unpack: the reading's next line, to buf. tools/fortune.py packs it.
         SUBROUTINE
@@ -557,7 +653,13 @@ RpLine  ldx #0
         adc #R_MENU1-1
         bne .words
 .read   lda ReadStr-1,x
-        cpx #2
+        cpx #4
+        bne .r
+        ldy first               ; there is no other card for two people
+        beq .words
+        lda #R_NONE
+        beq .words
+.r      cpx #2
         bne .words
         clc
         adc rpage

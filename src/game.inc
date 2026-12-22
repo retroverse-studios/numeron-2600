@@ -22,6 +22,8 @@ ST_SUMS = 1
 ST_END  = 2
 ST_BACK = 3                     ; from report.inc: ask for a date
 ST_AGAIN = 4                    ; from report.inc: the same sums again
+ST_PAIR = 5                     ; ask for a friend's date, and keep `first`
+ST_READ = 6                     ; between match.inc and report.inc: the pair's reading
 G_NONE  = $FF
 G_LOGO  = $FE
 OPEN    = 9
@@ -48,8 +50,11 @@ NuInit  lda #1
         sta step
         rts
 
-; EnterDate: ask for a date, starting from the last one.
+; EnterDate: ask for a date, starting from the last one. EnterPair: a friend's.
 EnterDate
+        lda #0
+        sta first
+EnterPair
         lda #0
         sta state
         sta field
@@ -66,8 +71,11 @@ EnterDate
         sta AUDV0
         sta AUDV1
         sta hold
-        lda #W_BORN
-        sta head
+        ldx #W_BORN
+        lda first
+        beq .you
+        ldx #W_THEY
+.you    stx head
         lda #$1F
         sta dl
         lda #G_LOGO
@@ -163,15 +171,17 @@ Units   lda dl
 Input   lda btnNew
         and #$03                ; RESET or SELECT: back to the date
         beq .sw
-        jmp EnterDate
+.date   jmp EnterDate
 .sw     lda state
         bne .on
         jmp DateInput
 .on     cmp #ST_BACK
         bcc .show
-        bne .again
-        jmp EnterDate
-.again  jmp StartSums
+        beq .date
+        lsr                     ; ST_PAIR is odd, ST_AGAIN is not
+        bcs .pair
+        jmp StartSums
+.pair   jmp EnterPair
 .show   bit btn                 ; fire held for a second: back to the date
         bmi .held
         lda #0
