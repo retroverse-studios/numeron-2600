@@ -23,3 +23,18 @@ The model proposed nine coloured bands for NUMERON and twelve for ASTRON, one fo
 - The first test run failed most of its dates. The fault was in the test: 0 and O are the same shape in the big letters.
 
 **Waiting for Michael.** Is the reveal fun, and is it the right length? The longest in the tests takes 25 seconds if fire is not pressed.
+
+**His answer.** Michael: "This looks pretty good. Is it possible to select the system? Hold fire for options or something (I think NUMERON had five systems). And is it possible to have a personality report option, where we can scroll a page at a time? Or is this coming, and perhaps a compatibility chart or something?"
+
+**Came back.** Yes to all, but the systems must wait for names. The app does the same sum on a birth date in all five, so a setting would change nothing yet. The model also found that on names four of the app's five agree but for master numbers, and suggested showing all five side by side in place of a setting. Holding fire was already the way back to the date, so the options became a menu after the answer.
+
+**Decided.** "Let's go with fortune machine (I would like all, but I assume that becomes a cart size)." It does not: a voice packs to under 4K, and three fit. He asked for left and right, or up and down, to read a page at a time.
+
+**Build 0.2, the same day.** The menu, and 66 pages of fortunes.
+
+- The report is a second part of the program in its own slice, because the first was full.
+- Down runs on through all six pages; left and right jump between LIGHT, TRUTH and SHADOW.
+- The words are packed by giving the 160 commonest pairs of letters a byte each: 5.9K became 3.6K.
+- The tests found a real fault. For half a frame after the answer the new part drew before it had set itself up, and smudged the picture for most dates.
+
+**Waiting for Michael.** Is the fortune machine funny, and are the pages the right length?

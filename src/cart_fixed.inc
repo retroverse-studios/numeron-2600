@@ -6,6 +6,8 @@
 ;   NuCol     a column of a picture, from a data slice to the RAM
 ;   NuStr     words from a data slice to the picture
 ;   NuPut     one byte to the picture
+;   Peek      one byte of a data slice
+;   Sound, Play0, Play1   the two voices, for both parts of the program
 
 ; The zone of each row, by the kernel's index: 79 - row.
 ; Rows 0-5 the top line; 6-17 the middle line; 18-19 the mark; 20-55 the
@@ -142,7 +144,53 @@ NuPut   pha
         sta (wp),y
         jmp NuBack
 
-; The sounds: Sound, in game.inc, plays them. Here because slice 0 is full.
+; Peek: A = the byte at sptr,Y in slice dslice. Changes X.
+Peek    ldx dslice
+        stx $3F
+        lda (sptr),y
+        ldx curslice
+        stx $3F
+        rts
+
+; ---------------------------------------------------------------- sound
+; Two voices. A sound is a list of steps: tone, pitch, volume, frames. 0 frames ends it.
+        SUBROUTINE
+Play0   ldx #0
+        beq .p
+Play1   ldx #1
+.p      sta sfx,x
+        lda #0
+        sta sfxt,x
+        rts
+
+        SUBROUTINE
+Sound   ldx #1
+.v      lda sfxt,x
+        beq .next
+        dec sfxt,x
+        jmp .n
+.next   ldy sfx,x
+        beq .n
+        lda SfxTab+3,y
+        beq .stop
+        sta sfxt,x
+        lda SfxTab,y
+        sta AUDC0,x
+        lda SfxTab+1,y
+        sta AUDF0,x
+        lda SfxTab+2,y
+        sta AUDV0,x
+        tya
+        clc
+        adc #4
+        sta sfx,x
+        bne .n
+.stop   sta AUDV0,x
+        sta sfx,x
+.n      dex
+        bpl .v
+        rts
+
 SfxTab  .byte 0
 SFX_HUSH  = * - SfxTab
         .byte 0, 0, 0, 0
@@ -160,6 +208,12 @@ SFX_DING  = * - SfxTab          ; one digit left
         .byte 4, 14, 8, 4,   4, 9, 8, 6,    4, 9, 4, 6,    4, 9, 2, 8,    0, 0, 0, 0
 SFX_ROLL  = * - SfxTab          ; the dark before the answer
         .byte 8, 20, 2, 12,  8, 18, 3, 12,  8, 16, 4, 12,  8, 14, 6, 12,  8, 12, 8, 14,  0, 0, 0, 0
+SFX_COIN  = * - SfxTab          ; the fortune machine takes a coin
+        .byte 4, 7, 8, 3,    4, 5, 8, 8,    4, 5, 3, 6,    8, 12, 5, 3,   0, 0, 0, 0
+SFX_PAGE  = * - SfxTab          ; a page turns
+        .byte 8, 4, 4, 2,    8, 8, 5, 2,    8, 14, 3, 3,   0, 0, 0, 0
+SFX_STOP  = * - SfxTab          ; there is no page that way
+        .byte 6, 24, 6, 5,   0, 0, 0, 0
 SFX_WIN   = * - SfxTab
         .byte 4, 29, 8, 7,   4, 23, 8, 7,   4, 19, 8, 7,   4, 14, 9, 14,  4, 19, 7, 7,   4, 14, 9, 30,  4, 14, 4, 14,  0, 0, 0, 0
 SFX_WIN2  = * - SfxTab          ; under it

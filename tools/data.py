@@ -7,11 +7,13 @@ rows) and the opening picture (96 by 36). The second holds the letters of the
 middle line (8 by 10) and every line of small words, 24 cells each. A picture
 is stored a column of 8 dots at a time, bottom row first, as the kernel counts.
 tables.inc has the addresses the game looks up, and the names of the words.
+fortune.inc and report_tables.inc are the same for the reading.
 """
 import math, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from font import cells  # noqa: E402
+from fortune import CARDS, NUMBERS, pack, pages  # noqa: E402
 
 H = 36
 S = 4                                   # samples a dot when drawing the giant digits
@@ -72,7 +74,8 @@ MED = {
     "O": ".#####. ##...## ##...## ##...## .#####.", "P": "######. ##...## ######. ##..... ##.....",
     "R": "######. ##...## ######. ##..##. ##...##", "S": ".###### ##..... .#####. .....## ######.",
     "T": ".###### ...##.. ...##.. ...##.. ...##..", "U": "##...## ##...## ##...## ##...## .#####.",
-    "V": "##...## ##...## ##...## .##.##. ..###..", "Y": "##...## .##.##. ..###.. ...##.. ...##..",
+    "V": "##...## ##...## ##...## .##.##. ..###..", "W": "##...## ##...## ##.#.## ###.### ##...##",
+    "Y": "##...## .##.##. ..###.. ...##.. ...##..",
 }
 MED_ORDER = "0123456789 +=" + "".join(sorted(c for c in MED if c.isalpha()))
 MONTHS = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split()
@@ -88,10 +91,17 @@ BIG = {
 WORDS = [
     ("BLANK", "", 0), ("BORN", "WHEN WERE YOU BORN?", 0),
     ("HDAY", "THE DAY", 0), ("HMONTH", "THE MONTH", 0), ("HYEAR", "THE YEAR", 0), ("HALL", "ALL TOGETHER", 0),
-    ("HEND", "THE NUMBER OF YOUR", 0), ("HMASTER", "A MASTER NUMBER", 0), ("HAGAIN", "FIRE: ANOTHER DATE", 0),
+    ("HEND", "THE NUMBER OF YOUR", 0), ("HMASTER", "A MASTER NUMBER", 0), ("HAGAIN", "FIRE: GO ON", 0),
     ("HELP1", "UP, DOWN  CHANGE IT", 0), ("HELP2", "LEFT, RIGHT  MOVE", 0), ("HELP3", "FIRE  GO ON", 0),
     ("LDAY", "DAY", 1), ("LMONTH", "MONTH", 1), ("LYEAR", "YEAR", 1), ("LALL", "ADD UP", 1),
 ]
+
+# The menu's and the reading's, all centred.
+RWORDS = [("NONE", ""), ("CHOOSE", "WHAT NEXT?"),
+          ("MENU1", "TELL MY FORTUNE"), ("MENU2", "SEE THE SUMS AGAIN"), ("MENU3", "ANOTHER DATE"), ("MENU4", "UP, DOWN, THEN FIRE"),
+          ("PAGE1", "PAGE 1 OF 2"), ("PAGE2", "PAGE 2 OF 2"), ("HELP1", "UP, DOWN  TURN PAGE"), ("HELP2", "LEFT, RIGHT  NEXT CARD"),
+          ("BACK", "FIRE: GO BACK"),
+          ("NUM", "YOUR NUMBER IS 1")] + [(f"NUM{n}", f"YOUR NUMBER IS {n}") for n in NUMBERS[1:]]
 
 
 def logo():
@@ -134,7 +144,49 @@ def bytes_(f, vals):
         f.write("        .byte " + ",".join(f"${v:02X}" for v in vals[i:i + 16]) + "\n")
 
 
+def table_(f, name, exprs):
+    """The addresses exprs as two tables, low bytes and high."""
+    for half, op in (("Lo", "<"), ("Hi", ">")):
+        f.write(f"{name}{half}\n")
+        for i in range(0, len(exprs), 12):
+            f.write("        .byte " + ",".join(f"{op}({e})" for e in exprs[i:i + 12]) + "\n")
+
+
+def report(out):
+    """fortune.inc, the packed words in their slices, and report_tables.inc."""
+    ps = pages()
+    pairs, packed = pack([cells(x) for p in ps for x in p])
+    where, slices = [], [[]]
+    for i in range(len(ps)):
+        page = sum(packed[i * 6:i * 6 + 6], [])
+        if len(slices[-1]) + len(page) > 2048:      # a page stays in one slice
+            slices.append([])
+        where.append((len(slices) - 1, len(slices[-1])))
+        slices[-1] += page
+    with open(os.path.join(out, "fortune.inc"), "w") as f:
+        f.write(f"; made by tools/data.py from tools/fortune.py. Do not edit.\nFORTUNE_SLICES = {len(slices)}\n")
+        for i, s in enumerate(slices):
+            f.write(f"        org (SL_FORTUNE + {i}) * $800\n        rorg $F000\n")
+            bytes_(f, s)
+    with open(os.path.join(out, "report_tables.inc"), "w") as f:
+        f.write("; made by tools/data.py. Do not edit.\n")
+        for i, (name, _) in enumerate(RWORDS):
+            f.write(f"R_{name} = {i}\n")
+        table_(f, "RWord", [f"RWords+{i * 24}" for i in range(len(RWORDS))])
+        table_(f, "Page", [f"$F000+{at}" for _, at in where])
+        f.write("PageSl\n")
+        for i in range(0, len(where), 12):
+            f.write("        .byte " + ",".join(f"SL_FORTUNE+{s}" for s, _ in where[i:i + 12]) + "\n")
+        table_(f, "RpG", [f"Giant+{d * 4 * H}" for d in range(10)])
+        tiles = " LIFE  PATH " + "".join(c.center(12) for c in CARDS)
+        table_(f, "Tile", [f"Med+{MED_ORDER.index(c) * 10}" for c in tiles])
+        for k, name in enumerate(("PairA", "PairB")):
+            f.write(name + "\n")
+            bytes_(f, [p[k] for p in pairs])
+
+
 def main(out):
+    report(out)
     with open(os.path.join(out, "pics.inc"), "w") as f:
         f.write("; made by tools/data.py. Do not edit.\nGiant\n")
         for d in range(10):
@@ -150,14 +202,16 @@ def main(out):
         f.write("Words\n")
         for _, text, left in WORDS:
             bytes_(f, [ord(c) for c in line(text, left)])
+        f.write("RWords\n")
+        for _, text in RWORDS:
+            bytes_(f, [ord(c) for c in line(text, 0)])
     with open(os.path.join(out, "tables.inc"), "w") as f:
         f.write("; made by tools/data.py. Do not edit.\n")
         for i, (name, _, _) in enumerate(WORDS):
             f.write(f"W_{name} = {i}\n")
 
         def table(name, exprs):
-            for half, op in (("Lo", "<"), ("Hi", ">")):
-                f.write(f"{name}{half}\n        .byte " + ",".join(f"{op}({e})" for e in exprs) + "\n")
+            table_(f, name, exprs)
         table("Giant", [f"Giant+{d * 4 * H}" for d in range(10)] + ["Empty36"])
         table("Logo", [f"Logo+{c * H}" for c in range(12)])
         table("Med", [f"Med+{i * 10}" for i in range(len(MED_ORDER))])

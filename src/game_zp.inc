@@ -54,3 +54,6 @@ endt    ds 1                    ; frames since the answer
 ; Two sounds at once: a step in SfxTab each, and frames left of it.
 sfx     ds 2
 sfxt    ds 2
+; The reading, in report.inc: the packed words' place.
+rsrc    ds 2
+rslice  ds 1

@@ -13,7 +13,7 @@ The sums are digit sums, so the console does them itself. The meaning belongs to
 1. **Enter a birth date**, then a name of up to 24 letters. The name can be skipped.
 2. **Watch the reveal.** Each step of the sum is shown, with a sound for each. This is the part that has to be fun.
 3. **See the nine bands.** One coloured band for each number, 1 to 9. Yours light up, each labelled with what it is.
-4. **Read a number.** Three short readings: LIGHT, TRUTH and SHADOW, on three stick directions.
+4. **Read a number.** Three cards: LIGHT, TRUTH and SHADOW. Left and right change the card, up and down turn its pages.
 
 ## The numbers (proposed for version one)
 
@@ -43,7 +43,9 @@ Format: 3E, as in *Many Worlds*, with no processor in the cartridge.
 
 ## The readings
 
-Twelve numbers (1 to 9, 11, 22, 33) by three readings is 36 short texts. The app's are paragraphs, so these must be written new for a 24-letter line. This is probably the biggest job. A proposed limit is five lines each, 120 letters.
+Built 2026-12-22 for the Life Path: eleven numbers (33 cannot come from a date) by three cards by two pages of six lines, 66 pages in the voice of a fairground fortune machine. They are in `tools/fortune.py`, and pack to 3.6K of the 32K.
+
+Michael would like more than one voice. A second and a third, solemn and dry, would be about the same size each, and there is room for both.
 
 ## Controls
 
@@ -53,21 +55,23 @@ Twelve numbers (1 to 9, 11, 22, 33) by three readings is 36 short texts. The app
 
 ## Later, perhaps
 
-- Two people compared, as in the app.
-- The other systems side by side, to show that they disagree.
+- The app's five systems side by side, once there are names. All five do the same sum on a birth date, so there is nothing to choose before then. On names, by the app's tables, only Chaldean can give a different digit; the other four agree, except when one stops at a master number.
 - Your number for today. The console has no clock, so today's date would have to be entered.
 
 ## Order of work
 
 1. A Python model of the sums, checked against the app's own code. Done 2026-12-22.
 2. The date entry and the reveal on the console, with sound. Built 2026-12-22, build 0.1. Michael plays it and judges whether the reveal is fun before anything else is built.
-3. The name entry and the nine bands.
-4. The readings.
-5. Title, manual, web page.
+3. The menu and the readings, a page at a time. Built 2026-12-22, build 0.2.
+4. Two people compared, from two birth dates: the app adds the two Life Paths, and names the pairs that clash by tradition (1 and 8, 4 and 5, 3 and 7).
+5. The name entry, then the five systems side by side, and the nine bands.
+6. The other voices.
+7. Title, manual, web page.
 
 ASTRON would reuse the date entry, the bands and the reading screen: see `ideas/astron-2600.md` in the studio folder.
 
 ## Questions for Michael
 
 1. The name on the cartridge: NUMERON, the same as the app, or something of its own?
-2. How should the readings sound: solemn, like a fairground machine, or dry and funny?
+
+Answered 2026-12-22: the readings sound like a fairground fortune machine, and the others can join it if there is room.

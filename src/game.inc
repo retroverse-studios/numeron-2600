@@ -1,10 +1,11 @@
 ; game.inc: the whole program. The kit's room 0.
 ;
-; Three states. Entering a date: up and down change the day, month or year,
+; Three states, and two more that report.inc hands back. Entering a date: up and down change the day, month or year,
 ; left and right move between them, fire goes on. The sums: the digits of the
 ; day, the month and the year are added up in turn, each until one digit is
 ; left, and then the three together. The answer: the Life Path number.
-; Fire during the sums hurries them; held, it goes back to the date.
+; Fire during the sums hurries them; held, it goes back to the date. Fire on
+; the answer goes to the menu and the reading, in report.inc.
 ;
 ; The rules are the NUMERON app's (packages/core, lifePath). The day, month
 ; and year always go down to one digit. The last sum stops at 11 or 22.
@@ -19,6 +20,8 @@
 ST_DATE = 0
 ST_SUMS = 1
 ST_END  = 2
+ST_BACK = 3                     ; from report.inc: ask for a date
+ST_AGAIN = 4                    ; from report.inc: the same sums again
 G_NONE  = $FF
 G_LOGO  = $FE
 OPEN    = 9
@@ -156,8 +159,13 @@ Input   lda btnNew
         beq .sw
         jmp EnterDate
 .sw     lda state
-        bne .show
+        bne .on
         jmp DateInput
+.on     cmp #ST_BACK
+        bcc .show
+        bne .again
+        jmp EnterDate
+.again  jmp StartSums
 .show   bit btn                 ; fire held for a second: back to the date
         bmi .held
         lda #0
@@ -179,8 +187,19 @@ Input   lda btnNew
         sta w
 .step   jmp Steps
 .end    bit btnNew
-        bpl .wait
-        jmp EnterDate
+        bpl .nofire
+        lda #1                  ; to the menu, once everything is drawn
+        sta fast
+.nofire lda fast
+        beq .wait
+        lda dl
+        ora dm
+        ora dg
+        bne .out
+        inc room
+        lda #$FF
+        sta step                ; report.inc's rmode: just arrived
+        rts
 .wait   inc endt                ; the top line takes turns
         lda endt
         and #$7F
@@ -606,6 +625,7 @@ SAnswer lda #ST_END
         sta head
         lda #0
         sta endt
+        sta fast
         lda #OPEN
         sta irisT
         lda #24
@@ -957,44 +977,5 @@ BigUnit dec dg
         jmp NuCol
 
 Times36 .byte 0, 36, 72, 108
-
-; ---------------------------------------------------------------- sound
-; Two voices. A sound is a list of steps: tone, pitch, volume, frames. 0 frames ends it.
-        SUBROUTINE
-Play0   ldx #0
-        beq .p
-Play1   ldx #1
-.p      sta sfx,x
-        lda #0
-        sta sfxt,x
-        rts
-
-        SUBROUTINE
-Sound   ldx #1
-.v      lda sfxt,x
-        beq .next
-        dec sfxt,x
-        jmp .n
-.next   ldy sfx,x
-        beq .n
-        lda SfxTab+3,y
-        beq .stop
-        sta sfxt,x
-        lda SfxTab,y
-        sta AUDC0,x
-        lda SfxTab+1,y
-        sta AUDF0,x
-        lda SfxTab+2,y
-        sta AUDV0,x
-        tya
-        clc
-        adc #4
-        sta sfx,x
-        bne .n
-.stop   sta AUDV0,x
-        sta sfx,x
-.n      dex
-        bpl .v
-        rts
 
         include "tables.inc"

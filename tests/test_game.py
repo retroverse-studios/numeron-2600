@@ -6,8 +6,9 @@ Drives the ROM with the joystick in the kit's cycle-exact 6507. Dates are
 entered as a player would, some of them at the ends of months and years, and
 the sums watched to the answer, some at full length and some hurried with
 fire. What is read off the screen is compared with the model: the date, the
-steps of all four sums, and the giant number dot for dot. Then every way back
-to the date, and the checks every kit cartridge owes: every frame 262 lines,
+steps of all four sums, and the giant number dot for dot. Then the menu, and
+every page of every number's reading, against tools/fortune.py. Then every way
+back to the date, and the checks every kit cartridge owes: every frame 262 lines,
 no stray read or write, the stack clear of the variables.
 """
 import calendar, os, random, sys
@@ -21,6 +22,7 @@ from labtest import Lab, report                 # noqa: E402
 from data import MED, MONTHS, giant, logo, med  # noqa: E402
 from font import G, uncells                     # noqa: E402
 from model import life_path                     # noqa: E402
+from fortune import CARDS, FORTUNE, wrap        # noqa: E402
 
 GLYPH = {tuple(rows): ch for ch, rows in G.items()}
 MEDIUM = {tuple(map(tuple, med(ch))): ch for ch in reversed(MED)}     # reversed: 0 and O are one shape, read as 0
@@ -89,6 +91,81 @@ def blank_big(n):
     return out
 
 
+def turned(g):
+    """Wait for the picture to shut and open again. Returns the frames it took."""
+    for n in range(120):
+        g.frame()
+        if g.z("iris") == 9 == g.z("irisT") and not g.z("rl"):
+            return n
+    return 999
+
+
+def menu_and_reading(g, n, y, m, d):
+    """From the answer: the menu, all six pages, the sums again, then another date."""
+    wrong = []
+
+    def expect(what, ok):
+        if not ok:
+            wrong.append(what)
+
+    def at_menu(what):
+        got = [g.small(r) for r in (0, 56, 62, 68, 74)]
+        expect(f"{what} reads {got}", got == ["WHAT NEXT?", "TELL MY FORTUNE", "SEE THE SUMS AGAIN", "ANOTHER DATE", "UP, DOWN, THEN FIRE"]
+               and g.big() == blank_big(n) and g.middle() == " LIFE  PATH ")
+
+    def at_page(card, page):
+        lines = [g.small(r) for r in range(20, 56, 6)]
+        expect(f"{CARDS[card]} {page + 1} reads {lines}", lines == wrap(FORTUNE[n][card][page])
+               and g.middle().strip() == CARDS[card].replace("O", "0") and g.small(62) == f"PAGE {page + 1} OF 2"
+               and g.small(56) == "" and g.small(68) == "UP, DOWN  TURN PAGE" and g.small(74) == "LEFT, RIGHT  NEXT CARD")
+
+    g.press(fire=True)
+    g.frames(20)
+    expect("fire does not reach the menu", g.z("room") == 1)
+    at_menu("the menu")
+    g.press(fire=True)
+    slow = turned(g)
+    expect("the number's line", g.small(0) == f"YOUR NUMBER IS {n}")
+    order = [(c, p) for c in range(3) for p in range(2)]
+    at_page(0, 0)
+    for stick, way in (("D", order[1:] + order[-1:]), ("U", order[-2::-1] + order[:1])):       # and past each end
+        for c, p in way:
+            g.press(stick)
+            slow = max(slow, turned(g))
+            at_page(c, p)
+    for stick, c in (("R", 1), ("R", 2), ("R", 0), ("L", 2), ("L", 1)):
+        g.press(stick)
+        slow = max(slow, turned(g))
+        at_page(c, 0)
+    for stick in "DDU":                          # faster than it can draw
+        g.frame(stick)
+        g.frame()
+    turned(g)
+    at_page(1, 1)
+    expect(f"a page took {slow} frames to turn", slow < 45)
+    g.press(fire=True)
+    turned(g)
+    at_menu("the menu after the reading")
+    g.press("D")
+    g.press(fire=True)
+    for _ in range(12):
+        g.press(fire=True)
+    for _ in range(2500):
+        if g.z("room") == 0 and g.z("state") == 2:
+            break
+        g.frame()
+    g.settle()
+    _, chains = life_path(y, m, d)
+    expect("the sums again", [g.small(r)[-len(c):] for r, c in zip((56, 62, 68, 74), chains)] == chains and g.big() == blank_big(n))
+    g.press(fire=True)
+    g.frames(20)
+    at_menu("the menu after the sums again")
+    g.press("U")
+    g.press(fire=True)
+    g.settle()
+    return not wrong, f"{n}: the menu and six pages" + "".join("; WRONG: " + w for w in wrong)
+
+
 def play(job):
     """Enter some dates and check each. Returns (ok, text) lists."""
     dates, hurry = job
@@ -121,11 +198,9 @@ def play(job):
         if g.big() != blank_big(n) or g.middle() != " LIFE  PATH ":
             ok, note = False, note + f" the answer {n} is not drawn"
         out.append((ok, f"{y}-{m:02}-{d:02} is {n}{note}"))
-        g.frames(30)
-        g.press(fire=True)
-        g.settle()
+        out.append(menu_and_reading(g, n, y, m, d))
         if g.z("state") != 0 or g.middle() != want:
-            out.append((False, "fire on the answer does not come back to the date"))
+            out.append((False, "ANOTHER DATE does not come back to the date"))
     fin = []
     g.finish(fin)
     return out, fin, longest
@@ -158,6 +233,29 @@ def controls():
         g.settle()
         out.append((was == 1 and g.z("state") == 0 and g.big() == logo() and g.middle() == "30 APR 2024 ",
                     f"{how} goes back to the date from the middle of the sums"))
+    for how in ("reset", "select", "hold"):         # and from the middle of a page
+        while g.z("field") < 2:
+            g.press("R")
+        g.press(fire=True)
+        for _ in range(400):
+            if g.z("room"):
+                break
+            g.press(fire=True)
+        g.frames(20)
+        g.press(fire=True)
+        turned(g)
+        g.press("D")
+        g.frames(3)
+        was = g.z("room")
+        if how == "hold":
+            for _ in range(65):
+                g.frame(fire=True)
+            g.frames(3)
+        else:
+            g.press(**{how: True})
+        g.settle()
+        out.append((was == 1 and g.z("room") == 0 and g.z("state") == 0 and g.big() == logo() and g.middle() == "30 APR 2024 ",
+                    f"{how} goes back to the date from a reading"))
     g.finish(out)
     return out
 
