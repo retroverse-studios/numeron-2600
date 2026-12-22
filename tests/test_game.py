@@ -8,7 +8,7 @@ the sums watched to the answer, some at full length and some hurried with
 fire. What is read off the screen is compared with the model: the date, the
 steps of all four sums, and the giant number dot for dot. Then the menu, and
 every page of every number's reading, against tools/fortune.py. Then every way
-back to the date, and the checks every kit cartridge owes: every frame 262 lines,
+back to the date, the title screen and its moving pieces, and the checks every kit cartridge owes: every frame 262 lines,
 no stray read or write, the stack clear of the variables.
 """
 import calendar, os, random, sys
@@ -22,6 +22,7 @@ from labtest import Lab, report                 # noqa: E402
 from data import MED, MONTHS, giant, logo, med  # noqa: E402
 from font import G, uncells                     # noqa: E402
 from model import life_path                     # noqa: E402
+import title                                   # noqa: E402
 from fortune import CARDS, FORTUNE, wrap        # noqa: E402
 
 GLYPH = {tuple(rows): ch for ch, rows in G.items()}
@@ -31,6 +32,17 @@ LABELS = ("DAY", "MONTH", "YEAR", "ADD UP")
 
 
 class Game(Lab):
+    def start(self):
+        """Past the title screen to the date."""
+        self.frames(40)
+        self.press(fire=True)
+        for _ in range(200):
+            if self.z("room") == 0:
+                break
+            self.frame()
+        self.settle()
+        self.frames(20)
+
     def grid(self):
         lit = self.picture()
         return [[(x, y) in lit for x in range(96)] for y in range(80)]
@@ -170,7 +182,7 @@ def play(job):
     """Enter some dates and check each. Returns (ok, text) lists."""
     dates, hurry = job
     g = Game(ROM, SYM)
-    g.frames(40)
+    g.start()
     out, longest = [], 0
     if g.big() != logo():
         out.append((False, "the opening picture is not the one drawn"))
@@ -206,9 +218,53 @@ def play(job):
     return out, fin, longest
 
 
+def title_screen():
+    """The picture dot for dot, every moving piece, and each way past it."""
+    out = []
+    words = 68
+    for how in ("fire", "reset", "select"):
+        g = Game(ROM, SYM)
+        g.frames(40)
+        seen, wrong = set(), 0
+        still = {k: title.draw(med, eyes=e, digit=d) for k, e, d in ((e + str(d), e, d) for e in title.EYES for d in range(1, 10))}
+
+        def check(coin="slot"):
+            eyes, digit = title.EYES[g.z("teyes")], g.z("tnum") + 1
+            want = still[eyes + str(digit)] if coin == "slot" else title.draw(med, eyes, digit, coin)
+            got = g.grid()
+            say = g.small(words)
+            seen.update({eyes, digit, say, coin})
+            return [r for r in range(80) if not words <= r < words + 6 and got[r] != want[r]] == [] and say in title.SAY
+
+        for n in range(700 if how == "fire" else 40):
+            g.frame()
+            if n % 7 == 0 and not g.z("tpatch"):
+                wrong += not check()
+        if how == "fire":
+            g.press(fire=True)
+        else:
+            g.press(**{how: True})
+        frames = 0
+        while g.z("room") == 2 and frames < 200:
+            g.frame()
+            frames += 1
+            if g.z("room") == 2 and not g.z("tpatch") and not g.z("tdone") and g.z("iris") == 9:
+                wrong += not check(title.COINS[g.z("tcoin")])
+        want = set(title.COINS) | {"THANK YOU"} | (set(title.EYES) | set(range(1, 10)) | set(title.SAY) if how == "fire" else set())
+        g.settle()
+        g.frames(5)
+        clean = g.middle() == " 1 JAN 1980 " and g.big() == logo() and g.small(0) == "WHEN WERE YOU BORN?" \
+            and not any(any(g.grid()[r]) for r in (5, 6, 7, 19))
+        missing = want - seen
+        out.append((not wrong and clean and not missing, f"title: {how} drops the coin and asks for the date, {frames} frames"
+                    + (f"; WRONG {wrong} times, date screen clean {clean}, never seen {missing}" if wrong or missing or not clean else "")))
+        g.finish(out)
+    return out
+
+
 def controls():
     g = Game(ROM, SYM)
-    g.frames(40)
+    g.start()
     out = []
     g.enter(2024, 1, 31)
     seen = []
@@ -273,11 +329,12 @@ if __name__ == "__main__":
     results, frames, longest = [], [], 0
     with ProcessPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) - 2)) as ex:
         last = ex.submit(controls)
+        first = ex.submit(title_screen)
         for out, fin, n in ex.map(play, jobs):
             results += out
             frames += fin
             longest = max(longest, n)
-        results += last.result()
+        results += last.result() + first.result()
     results += [(all(ok for ok, _ in frames), f"{len(jobs)} games: 262 lines a frame, reads and writes in bounds, stack clear"
                  + "".join("; " + t for ok, t in frames if not ok))]
     results.append((longest < 60 * 30, f"the longest reveal took {longest / 60:.0f} seconds"))

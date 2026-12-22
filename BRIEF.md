@@ -43,7 +43,7 @@ Format: 3E, as in *Many Worlds*, with no processor in the cartridge.
 
 ## The title screen
 
-Michael's idea, 2026-12-22: a carnival fortune teller. *Proposed:* the machine itself, a tin fortune teller in a glass booth, with NUMERON on the sign above, two hands over a crystal ball, and the coin slot below. A row can have one colour, so the ball's rows glow with the moving rainbow and light the hands too. Fire drops the coin and goes to the date. Not built.
+Michael's idea, 2026-12-22: a carnival fortune teller. Built the same day: the machine itself, a tin fortune teller in a glass booth, with NUMERON on the sign above, a crystal ball with changing numbers in it, and the coin slot below. A row can have one colour, so the ball's rows glow with the moving rainbow and light the arms too. Fire drops the coin and goes to the date.
 
 ## The readings
 
@@ -70,7 +70,7 @@ Michael would like more than one voice. A second and a third, solemn and dry, wo
 4. Two people compared, from two birth dates: the app adds the two Life Paths, and names the pairs that clash by tradition (1 and 8, 4 and 5, 3 and 7).
 5. The name entry, then the five systems side by side, and the nine bands.
 6. The other voices.
-7. Title, manual, web page.
+7. Manual, web page. The title screen was built early, 2026-12-22.
 
 ASTRON would reuse the date entry, the bands and the reading screen: see `ideas/astron-2600.md` in the studio folder.
 

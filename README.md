@@ -4,12 +4,13 @@ A numerology toy for the **Atari 2600**. Enter a birth date and a name, watch th
 
 The sums are real. The meaning belongs to the tradition, and nothing here predicts anything.
 
-**Status, 2026-12-22:** build 0.2. It asks for a birth date, adds the digits up on screen, gives the Life Path number, and tells your fortune: three cards of two pages for each number. Comparing two people and entering names come later.
+**Status, 2026-12-22:** build 0.3. A tin fortune teller takes your coin. The cartridge asks for a birth date, adds the digits up on screen, gives the Life Path number, and tells your fortune: three cards of two pages for each number. Comparing two people and entering names come later.
 
 ## Play it
 
 [`downloads/numeron.bin`](downloads/numeron.bin) is a 32K cartridge of type 3E: `stella -bs 3E downloads/numeron.bin`.
 
+- **The title.** Fire drops a coin in the slot.
 - **The date.** Up and down change the day, the month or the year; hold to go faster. Left and right move between them. Fire goes on.
 - **The sums.** They play by themselves. Fire hurries them. Fire held for a second goes back to the date, as RESET and SELECT do.
 - **The answer.** Fire opens a menu: up and down choose, fire takes the choice. Tell my fortune, see the sums again, or another date.
@@ -25,6 +26,7 @@ Needs dasm and Python 3.11 or later. `make` builds it, `make test` checks it, an
 | --- | --- |
 | [`BRIEF.md`](BRIEF.md) | What it is, what is proposed, and the order of work |
 | [`src/game.inc`](src/game.inc) | The date, the sums and the answer |
+| [`src/title.inc`](src/title.inc), [`tools/title.py`](tools/title.py) | The title screen, and its picture |
 | [`src/report.inc`](src/report.inc) | The menu and the fortune |
 | [`tools/fortune.py`](tools/fortune.py) | The words of every fortune |
 | [`kit/KIT.md`](kit/KIT.md) | The studio's lab kit, which it is built on |

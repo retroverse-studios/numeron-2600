@@ -3,7 +3,8 @@
 ; Built on the lab kit (kit/KIT.md): a 3E cartridge of 2K ROM slices with 1K
 ; of RAM for a picture of 96 by 80 dots. The program is the kit's room 0, in
 ; slice 0; what follows the answer is room 1, in slice 3. Slices 1 and 2 are
-; pictures and words, made by tools/data.py, and the fortune starts at slice 4.
+; pictures and words, made by tools/data.py, the
+; title screen is room 2, in slice 4, and the fortune starts at slice 5.
 
         processor 6502
 
@@ -12,7 +13,8 @@ SL_MENU         = 0             ; room 0: the date, the sums and the answer
 SL_PICS         = 1
 SL_WORDS        = 2
 SL_REPORT       = 3             ; room 1: the menu and the reading
-SL_FORTUNE      = 4             ; and the reading's words, from here on
+SL_TITLE        = 4             ; room 2: the title screen
+SL_FORTUNE      = 5             ; and the reading's words, from here on
 
 KIT_SCANLINES   = 1             ; a picture that does not flicker
 KIT_NO_MULTIPLY = 1
@@ -47,12 +49,18 @@ ZPEND
         org SL_WORDS * $800
         rorg $F000
         include "words.inc"
+        include "title_pieces.inc"
         ECHO "slice 2, the words:", [$F800 - *]d, "bytes free"
 
         org SL_REPORT * $800
         rorg $F000
         include "report.inc"
         ECHO "slice 3, the reading:", [$F800 - *]d, "bytes free"
+
+        org SL_TITLE * $800
+        rorg $F000
+        include "title.inc"
+        ECHO "slice 4, the title:", [$F800 - *]d, "bytes free"
 
         include "fortune.inc"   ; its own slices
 

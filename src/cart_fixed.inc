@@ -210,6 +210,8 @@ SFX_ROLL  = * - SfxTab          ; the dark before the answer
         .byte 8, 20, 2, 12,  8, 18, 3, 12,  8, 16, 4, 12,  8, 14, 6, 12,  8, 12, 8, 14,  0, 0, 0, 0
 SFX_COIN  = * - SfxTab          ; the fortune machine takes a coin
         .byte 4, 7, 8, 3,    4, 5, 8, 8,    4, 5, 3, 6,    8, 12, 5, 3,   0, 0, 0, 0
+SFX_DROP  = * - SfxTab          ; the title's coin: it rings, falls and rattles in
+        .byte 4, 5, 8, 3,    4, 3, 8, 7,    4, 3, 4, 8,    0, 0, 0, 9,    12, 6, 7, 2,  12, 9, 6, 2,  8, 6, 6, 2,   12, 14, 6, 3, 0, 0, 0, 0
 SFX_PAGE  = * - SfxTab          ; a page turns
         .byte 8, 4, 4, 2,    8, 8, 5, 2,    8, 14, 3, 3,   0, 0, 0, 0
 SFX_STOP  = * - SfxTab          ; there is no page that way

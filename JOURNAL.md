@@ -39,4 +39,10 @@ The model proposed nine coloured bands for NUMERON and twelve for ASTRON, one fo
 
 **Waiting for Michael.** Is the fortune machine funny, and are the pages the right length?
 
-**The title screen.** Michael: "I think the carnival fortune teller will make for a great title screen image, by the way." The model proposed drawing the machine itself: a tin fortune teller in a glass booth, hands over a glowing crystal ball. It is in the brief, not built.
+**The title screen.** Michael: "I think the carnival fortune teller will make for a great title screen image, by the way." The model proposed drawing the machine itself: a tin fortune teller in a glass booth, hands over a glowing crystal ball. He said "sure, why not", and while it was being drawn added: "Press fire to deposit coin or something."
+
+**Build 0.3, the same day.** The title screen, with FIRE: DROP A COIN.
+
+- The eyes look about and blink, and the number in the ball changes each second. Fire turns the coin on its edge and drops it in, and the ball flashes.
+- The tests compared the screen dot for dot and found a stray dot: looking left, an eye slid out of the strip that is redrawn.
+- The name on the sign was too cramped to read at first. The letters were spread out and the ornaments beside them removed.

@@ -7,13 +7,15 @@ rows) and the opening picture (96 by 36). The second holds the letters of the
 middle line (8 by 10) and every line of small words, 24 cells each. A picture
 is stored a column of 8 dots at a time, bottom row first, as the kernel counts.
 tables.inc has the addresses the game looks up, and the names of the words.
-fortune.inc and report_tables.inc are the same for the reading.
+fortune.inc and report_tables.inc are the same for the reading, and
+title_pic.inc and title_pieces.inc for the title screen.
 """
 import math, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from font import cells  # noqa: E402
 from fortune import CARDS, NUMBERS, pack, pages  # noqa: E402
+import title  # noqa: E402
 
 H = 36
 S = 4                                   # samples a dot when drawing the giant digits
@@ -185,8 +187,41 @@ def report(out):
             bytes_(f, [p[k] for p in pairs])
 
 
+def title_pic(out):
+    """The title screen, its moving pieces and its words."""
+    with open(os.path.join(out, "title_pic.inc"), "w") as f:
+        f.write("; made by tools/data.py from tools/title.py. Do not edit.\n")
+        ps = title.pieces(med)
+        size = [2 * (r1 - r0 + 1) for _, r0, r1, _ in ps]
+        starts = [sum(len(p[3]) * n for p, n in zip(ps[:i], size)) for i in range(len(ps))]
+        table_(f, "TiCol", [f"TitlePic+{c * 80}" for c in range(12)])
+        table_(f, "Patch", [f"Pieces+{starts[i] + k * size[i]}" for i, p in enumerate(ps) for k in range(len(p[3]))])
+        f.write("PatchOff\n")
+        bytes_(f, [sum(len(p[3]) for p in ps[:i]) for i in range(len(ps))])
+        f.write("PatchRows\n")
+        bytes_(f, [r1 - r0 for _, r0, r1, _ in ps])
+        f.write("PatchLow\n")
+        bytes_(f, [79 - r1 for _, _, r1, _ in ps])
+        f.write("TiBooth\n")
+        bytes_(f, title.BOOTH)
+        table_(f, "Say", [f"Says+{i * 20}" for i in range(len(title.SAY))])
+        f.write(f"SAY_FIRE = 0\nSAY_THANKS = {len(title.SAY) - 1}\nSays\n")
+        for text in title.SAY:
+            t = cells(text)
+            assert len(t) <= 20, text
+            bytes_(f, [ord(c) for c in (" " * ((20 - len(t)) // 2) + t).ljust(20)])
+        f.write("TitlePic\n")
+        bytes_(f, title.columns(title.draw(med), 0, 11, 0, 79))
+    with open(os.path.join(out, "title_pieces.inc"), "w") as f:
+        f.write("; made by tools/data.py from tools/title.py. Do not edit.\nPieces\n")
+        for _, r0, r1, pics in ps:
+            for g in pics:
+                bytes_(f, title.columns(g, 5, 6, r0, r1))
+
+
 def main(out):
     report(out)
+    title_pic(out)
     with open(os.path.join(out, "pics.inc"), "w") as f:
         f.write("; made by tools/data.py. Do not edit.\nGiant\n")
         for d in range(10):

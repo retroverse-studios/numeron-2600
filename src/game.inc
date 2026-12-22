@@ -42,6 +42,12 @@ NuInit  lda #1
         sta mon
         lda #80
         sta yr
+        lda #2                  ; to title.inc, which comes back for a date
+        sta room
+        lda #$FF
+        sta step
+        rts
+
 ; EnterDate: ask for a date, starting from the last one.
 EnterDate
         lda #0
