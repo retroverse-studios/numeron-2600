@@ -9,7 +9,8 @@ fire. What is read off the screen is compared with the model: the date, the
 steps of all four sums, and the giant number dot for dot. Then the menu, and
 every page of every number's reading, against tools/fortune.py. Then all 66
 pairs of numbers: the sum, the chart dot for dot, the verdict and both pages,
-against tools/pairs.py. Then every way
+against tools/pairs.py. Then names typed with the stick, which between them read
+every page of tools/names.py: the piles dot for dot, the sums, the five systems. Then every way
 back to the date, the title screen and its moving pieces, and the checks every kit cartridge owes: every frame 262 lines,
 no stray read or write, the stack clear of the variables.
 """
@@ -21,11 +22,12 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, "kit", "tools"))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from labtest import Lab, report                 # noqa: E402
-from data import MED, MONTHS, giant, logo, med  # noqa: E402
+from data import MED, MONTHS, SPECIAL, giant, logo, med, special  # noqa: E402
 from font import G, uncells                     # noqa: E402
-from model import life_path                     # noqa: E402
+from model import MASTERS, SYSTEMS, letters, life_path, name_numbers, value                     # noqa: E402
 import title                                   # noqa: E402
 from fortune import CARDS, FORTUNE, NUMBERS, wrap  # noqa: E402
+from names import NAME_CARDS, NAME_NUMBERS, name_page  # noqa: E402
 from pairs import PAIRS, TOGETHER, together, verdict  # noqa: E402
 
 GLYPH = {tuple(rows): ch for ch, rows in G.items()}
@@ -107,7 +109,7 @@ class Game(Lab):
 
 class Quick(Game):
     """A game that jumps over the picture: 80 rows of 152 cycles, whatever is
-    drawn, which every Game runs in full. One frame in 25 is run in full here
+    drawn, which a Game runs in full. One frame in 25 is run in full here
     too, to see that the jump lands where the kernel does. The kit's waits for
     the timer are cut short by whole turns of their loop."""
 
@@ -154,6 +156,9 @@ def turned(g):
     return 999
 
 
+MENU = ["TELL MY FORTUNE", "NUMBERS IN MY NAME", "MATCH WITH A FRIEND", "SEE THE SUMS AGAIN", "ANOTHER DATE"]
+
+
 def menu_and_reading(g, n, y, m, d):
     """From the answer: the menu, all six pages, the sums again, then another date."""
     wrong = []
@@ -162,9 +167,9 @@ def menu_and_reading(g, n, y, m, d):
         if not ok:
             wrong.append(what)
 
-    def at_menu(what):
+    def at_menu(what, top=0):
         got = [g.small(r) for r in (0, 56, 62, 68, 74)]
-        expect(f"{what} reads {got}", got == ["WHAT NEXT?", "TELL MY FORTUNE", "MATCH WITH A FRIEND", "SEE THE SUMS AGAIN", "ANOTHER DATE"]
+        expect(f"{what} reads {got}", got == ["WHAT NEXT?"] + MENU[top:top + 4]
                and g.big() == blank_big(n) and g.middle() == " LIFE  PATH ")
 
     def at_page(card, page):
@@ -202,6 +207,7 @@ def menu_and_reading(g, n, y, m, d):
     at_menu("the menu after the reading")
     g.press("D")
     g.press("D")
+    g.press("D")
     g.press(fire=True)
     for _ in range(12):
         g.press(fire=True)
@@ -216,6 +222,8 @@ def menu_and_reading(g, n, y, m, d):
     g.frames(20)
     at_menu("the menu after the sums again")
     g.press("U")
+    g.frames(6)
+    at_menu("the menu's end", 1)
     g.press(fire=True)
     g.settle()
     return not wrong, f"{n}: the menu and six pages" + "".join("; WRONG: " + w for w in wrong)
@@ -223,8 +231,8 @@ def menu_and_reading(g, n, y, m, d):
 
 def play(job):
     """Enter some dates and check each. Returns (ok, text) lists."""
-    dates, hurry = job
-    g = (Quick if hurry else Game)(ROM, SYM)
+    dates, hurry, every = job
+    g = (Game if every else Quick)(ROM, SYM)
     g.start()
     out, longest = [], 0
     if g.big() != logo():
@@ -307,6 +315,7 @@ def couples(job):
     g.press(fire=True)
     g.frames(20)
     g.press("D")
+    g.press("D")
     g.press(fire=True)
     g.settle()
     for k, n in enumerate(friends):
@@ -382,12 +391,273 @@ def couples(job):
     return out, fin
 
 
-def title_screen():
+def to_names(g):
+    """From the date to the keyboard, quickly."""
+    while g.z("field") < 2:
+        g.press("R")
+    g.press(fire=True)
+    for _ in range(400):
+        if g.z("state") == 2:
+            break
+        g.press(fire=True)
+    g.settle()
+    g.press(fire=True)
+    g.frames(20)
+    g.press("D")
+    g.press(fire=True)
+    still(g)
+
+
+def still(g, mode=0):
+    """Until a name's screen is up, drawn and waiting. Returns the frames it took."""
+    for n in range(6000):
+        if g.z("room") >= 4 and g.z("step") == mode and g.z("w") == 255 and g.z("iris") == 9 == g.z("irisT") \
+                and not (g.z("nt") or g.z("term", 1) or g.z("term", 2) or g.z("dg")):
+            g.frames(2)
+            return n
+        g.frame()
+    raise AssertionError(f"mode {mode} never came")
+
+
+def key(g, c):
+    """Move to the key for c and stop on it. < is DEL, a space GAP, ! END."""
+    x, y = {"<": (9, 0), " ": (9, 1), "!": (9, 2), "-": (8, 2)}.get(c) or ((ord(c) - 65) % 9, (ord(c) - 65) // 9)
+    while g.z("field") != x:
+        g.press("R" if (x - g.z("field")) % 10 <= 5 else "L")
+    while g.z("rep") != y:
+        g.press("D" if (y - g.z("rep")) % 3 == 1 else "U")
+    g.frames(3)
+
+
+def typed(g, text):
+    for c in text:
+        key(g, c)
+        g.press(fire=True)
+    g.frames(4)
+
+
+def seen_as(text):
+    return text.replace("O", "0")
+
+
+def keyboard(lit):
+    """The 36 rows of keys, with key lit in reverse."""
+    out = [[False] * 96 for _ in range(36)]
+    for r, row in enumerate(("ABCDEFGHI", "JKLMNOPQR", "STUVWXYZ-")):
+        for c, ch in enumerate(row):
+            for y, bits in enumerate(med(ch)):
+                out[r * 12 + 1 + y][c * 8:c * 8 + 8] = bits
+        for y, bits in enumerate(special(SPECIAL[r])):
+            out[r * 12 + 1 + y][80:96] = bits
+    x, y = lit
+    for r in range(y * 12, y * 12 + 12):
+        for c in range(80 if x == 9 else x * 8, 96 if x == 9 else x * 8 + 8):
+            out[r][c] = not out[r][c]
+    return out
+
+
+def piles(name):
+    out = [[False] * 96 for _ in range(36)]
+    high = [0] * 10
+    for c in letters(name):
+        v = value(c)
+        if high[v] < 9:
+            for y in range(3):
+                for x in range(6):
+                    out[32 - high[v] * 4 + y][(v - 1) * 8 + 2 + x] = True
+            high[v] += 1
+    return out
+
+
+def names(job):
+    """Type each name, watch it to its number, and read everything about it."""
+    out = []
+    g = Quick(ROM, SYM)
+    g.start()
+    to_names(g)
+    pages, longest = set(), 0
+    for k, name in enumerate(job):
+        wrong = []
+
+        def expect(what, ok):
+            if not ok:
+                wrong.append(what)
+        three, five = name_numbers(name)
+        expect("the empty keyboard", g.small(0) == "WHAT IS YOUR NAME?" and g.middle() == "_".ljust(12) and g.big() == keyboard((0, 0))
+               and [g.small(r) for r in (56, 62, 68, 74)] == ["A  IS WORTH 1", "STICK  FIND A LETTER", "FIRE  TAKE IT", "END  ADD IT UP"])
+        typed(g, name)
+        last = name[-1]
+        expect(f"the name reads {g.middle()!r}", g.middle() == (seen_as(name)[-11:] + "_").ljust(12))
+        if "A" <= last <= "Z":
+            expect(f"the key's line {g.small(56)!r}", g.small(56).split() == [last, "IS", "WORTH", str(value(last))])
+            expect("the keys", g.big() == keyboard(((ord(last) - 65) % 9, (ord(last) - 65) // 9)))
+        typed(g, "!")
+        start, sums, heard, done = g.n, [], [], False
+        for f in range(3000):
+            g.frame(fire=k % 2 > 0 and f % 40 == 30)            # hurry every other one
+            if g.z("step") == 1 and g.z("rslice") > len(heard) and not g.z("term", 1) and g.z("iris") == 9:
+                heard.append((g.z("rslice"), g.middle().split()))
+            if g.z("step") == 1 and g.z("w") == 3 and not done:
+                done = True
+                expect("the piles", g.big() == piles(name) and g.small(0) == "LETTERS INTO NUMBERS" and g.small(62) == "A PILE FOR EACH NUMBER"
+                       and g.small(56).split() == list("123456789"))
+            if g.z("step") == 2 and g.z("iris") == 9 and (not sums or sums[-1] != g.z("gnum")):
+                sums.append(g.z("gnum"))
+                n, nxt = sums[-1], sum(map(int, str(sums[-1])))
+                expect(f"the sum of {n} reads {g.middle()!r}", g.middle().strip() == ("" if n < 10 or n in MASTERS else "+".join(str(n)) + f"={nxt}")
+                       and g.big() == (blank_big(n) if n < 100 else hundreds(n)))
+            if g.z("step") == 3:
+                break
+        still(g, 3)
+        longest = max(longest, g.n - start)
+        run, steps = 0, []
+        for i, c in enumerate(name):
+            if "A" <= c <= "Z":
+                run += value(c)
+                steps.append((i + 1, [seen_as(c), "=", str(value(c)), str(run)]))
+        expect(f"the letters {heard}", heard and all(h in steps or name[h[0] - 1] in " -" for h in heard) and (k % 2 or len(heard) == len(name)))
+        chain = [run]
+        while chain[-1] > 9 and chain[-1] not in MASTERS:
+            chain.append(sum(map(int, str(chain[-1]))))
+        expect(f"the sums {sums}, not {chain}", sums == chain)
+
+        def answer(what):
+            got = [g.small(r) for r in (56, 62, 68, 74)]
+            expect(f"{what}: {got}", got == ["WHAT DOES IT SAY?", "FIVE OLD SYSTEMS", "ANOTHER NAME", "GO BACK"]
+                   and g.big() == blank_big(three[0]) and g.middle() == " Y0UR NAME  ")
+        answer("the answer")
+        g.press("D")
+        g.press(fire=True)
+        still(g, 4)
+        got = [g.small(r) for r in range(20, 56, 6)]
+        table = [n.ljust(11, "." if n not in ("PYTHAGOREAN", "KABBALISTIC") else " ") + "." * 10 + f" {v:2}" for n, v in zip(SYSTEMS, five)]
+        expect(f"the systems {got}", got == table + [""] and g.middle() == "FIVE SYSTEMS"
+               and g.small(56) == ("THEY ALL AGREE" if len(set(five)) == 1 else "THEY DO NOT ALL AGREE"))
+        g.press(fire=True)
+        still(g, 3)
+        answer("back from the systems")
+        g.press(fire=True)
+        turned(g)
+        g.frames(6)
+        for stick, c in (("", 0), ("D", 1), ("R", 2), ("D", 2), ("U", 1), ("L", 0), ("U", 0)):
+            if stick:
+                g.press(stick)
+                turned(g)
+            got = [g.small(r) for r in range(20, 56, 6)]
+            pages.add((c, three[c]))
+            expect(f"{NAME_CARDS[c]} reads {got} under {g.middle()!r}", got == wrap(name_page(c, three[c]))
+                   and g.middle().split() == [NAME_CARDS[c], "=", str(three[c])] and g.small(62) == f"PAGE {c + 1} OF 3" and g.small(0) == "WHAT YOUR NAME SAYS")
+        g.press(fire=True)
+        still(g, 3)
+        answer("back from the reading")
+        if name == job[-1]:                     # out to the first menu, and in again
+            g.press("U")
+            g.press(fire=True)
+            turned(g)
+            g.frames(10)
+            expect("GO BACK", g.z("room") == 1 and [g.small(r) for r in (56, 62, 68, 74)] == MENU[:4] and g.big() == blank_big(g.z("total")) and g.middle() == " LIFE  PATH ")
+        else:
+            g.press("D")
+            g.press("D")
+            g.press(fire=True)
+            g.frames(8)
+            still(g)
+        out.append((not wrong, f"{name} is {three}, {five}" + "".join("; WRONG: " + w for w in wrong)))
+    fin = []
+    g.finish(fin)
+    return out, fin, pages, longest
+
+
+def hundreds(n):
+    out = [[False] * 96 for _ in range(36)]
+    for i, d in enumerate(str(n)):
+        for y, row in enumerate(giant(int(d))):
+            out[y][i * 32:i * 32 + 32] = row
+    return out
+
+
+def pick_names():
+    """Names that between them read every page, and some awkward ones."""
+    rnd, need = random.Random(33), {(c, n) for c in range(3) for n in NAME_NUMBERS} | {(1, 0), (2, 0)}
+    out = ["JA", "KB", "LC", "O", "ZZZZZZZZZZZZZZZZZZZZZZZZ", "AAAAAAAAAAAA", "MARY-ANN O NEIL", "WILHELMINA WAMBOLDT-FOXX", "IIIIIIIIIIIIIIIIIIIIIIII"]
+    for n in out:
+        need -= {(c, v) for c, v in enumerate(name_numbers(n)[0])}
+    while need:
+        tries = ["".join(rnd.choice("AEIOUAEIOUBCDFGHJKLMNPQRSTVWXYZ") for _ in range(rnd.randint(2, 8))) for _ in range(400)]
+        best = max(tries, key=lambda n: len(need & set(enumerate(name_numbers(n)[0]))) - len(n) / 100)
+        need -= set(enumerate(name_numbers(best)[0]))
+        out.append(best)
+    return out
+
+
+def name_controls(part):
+    """What the keyboard refuses, rubbing out, the held stick, and every way back to the date."""
+    out = []
+    g = Quick(ROM, SYM)
+    g.start()
+    to_names(g)
+    if part:
+        ways_back(g, out, ("keyboard", "letters", "sum") if part == 1 else ("answer", "systems", "reading"))
+        g.finish(out)
+        return out
+    typed(g, "< - !")
+    out.append((g.z("step") == 0 and g.middle() == " - _".ljust(12) and g.big() == keyboard((9, 2)) and g.small(56) == "THAT IS MY NAME",
+                f"END does nothing until there is a letter: {g.middle()!r}"))
+    for c, says in (("<", "RUB OUT A LETTER"), (" ", "LEAVE A SPACE"), ("-", "A DASH: WORTH NOTHING"), ("M", "M IS WORTH 4")):
+        key(g, c)
+        out.append((g.small(56) == says, f"the key's line: {g.small(56)}"))
+    typed(g, "<<<<ABC<")
+    out.append((g.middle() == "AB_".ljust(12), f"DEL rubs out: {g.middle()!r}"))
+    typed(g, "Q" * 24)
+    out.append((g.z("both") == 24 and g.middle() == "Q" * 11 + "_", "24 letters and no more"))
+    key(g, "A")
+    at = []
+    for _ in range(40):
+        g.frame("R")
+        at.append(g.z("field"))
+    g.frames(3)
+    x = g.z("field")
+    out.append((at[0] == 1 and at[15] == 1 and x == 1 + 5 and g.big() == keyboard((x, 0)), f"the held stick runs on to {x}"))
+    g.finish(out)
+    return out
+
+
+def ways_back(g, out, places):
+    ways = [(where, how) for where in places for how in ("reset", "select", "hold")]
+    for i, (where, how) in enumerate(ways):
+        if i:
+            to_names(g)
+        typed(g, "ZED")
+        if where != "keyboard":
+            typed(g, "!")
+            for _ in range(2000):
+                if where == "letters" and g.z("rslice") == 2 and g.z("step") == 1 or where == "sum" and g.z("step") == 2 and g.z("iris") == 9 or g.z("step") == 3:
+                    break
+                g.frame()
+        if where in ("answer", "systems", "reading"):
+            still(g, 3)
+        if where == "systems":
+            g.press("D")
+        if where in ("systems", "reading"):
+            g.press(fire=True)
+            g.frames(5 if i % 3 else 60)
+        if how == "hold":
+            for _ in range(65):
+                g.frame(fire=True)
+            g.frames(3)
+        else:
+            g.press(**{how: True})
+        g.settle()
+        out.append((g.z("room") == 0 and g.z("state") == 0 and not g.z("first") and g.big() == logo() and g.middle() == " 1 JAN 1980 "
+                    and not any(any(g.grid()[r]) for r in (5, 6, 7, 19)), f"{how} goes back to the date from a name's {where}"))
+
+
+def title_screen(how):
     """The picture dot for dot, every moving piece, and each way past it."""
     out = []
     words = 68
-    for how in ("fire", "reset", "select"):
-        g = Game(ROM, SYM)
+    for how in (how,):
+        g = (Quick if how == "fire" else Game)(ROM, SYM)        # fire's is the long one
         g.frames(40)
         seen, wrong = set(), 0
         still = {k: title.draw(med, eyes=e, digit=d) for k, e, d in ((e + str(d), e, d) for e in title.EYES for d in range(1, 10))}
@@ -427,7 +697,7 @@ def title_screen():
 
 
 def controls():
-    g = Game(ROM, SYM)
+    g = Quick(ROM, SYM)
     g.start()
     out = []
     g.enter(2024, 1, 31)
@@ -489,11 +759,11 @@ if __name__ == "__main__":
         d = rnd.randint(1, calendar.monthrange(y, m)[1])
         pick.setdefault(life_path(y, m, d)[0], (y, m, d))
     fast = list(pick.values()) + [(1900, 2, 28), (1900, 1, 1), (2099, 12, 31), (2009, 10, 10), (2004, 2, 29)]
-    jobs = [([x], False) for x in full] + [([x], True) for x in fast]
+    jobs = [([x], False, x == full[0]) for x in full] + [([x], True, False) for x in fast]     # the first runs every frame in full
     results, frames, longest = [], [], 0
     with ProcessPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) - 2)) as ex:
         last = ex.submit(controls)
-        first = ex.submit(title_screen)
+        first = [ex.submit(title_screen, how) for how in ("fire", "reset", "select")]
         # Each pair once, and either of the two first by turns.
         twos = [(a, b) if (i + j) % 2 else (b, a) for i, a in enumerate(NUMBERS) for j, b in enumerate(NUMBERS) if i <= j]
         pair_jobs = []
@@ -501,6 +771,10 @@ if __name__ == "__main__":
             friends = [b for x, b in twos if x == a]
             pair_jobs += [(a, friends[i:i + 3], pick) for i in range(0, len(friends), 3)]
         pairs_done = [ex.submit(couples, j) for j in pair_jobs]
+        people = pick_names()
+        people.sort(key=len, reverse=True)
+        groups = [people[i::8] for i in range(8)]
+        named = [ex.submit(names, j) for j in groups] + [ex.submit(name_controls, i) for i in range(3)]
         for out, fin, n in ex.map(play, jobs):
             results += out
             frames += fin
@@ -509,8 +783,16 @@ if __name__ == "__main__":
             out, fin = f.result()
             results += out
             frames += fin
-        results += last.result() + first.result()
-    results += [(all(ok for ok, _ in frames), f"{len(jobs) + len(pair_jobs)} games: 262 lines a frame, reads and writes in bounds, stack clear"
+        read, slowest = set(), 0
+        for f in named[:-3]:
+            out, fin, pages, n = f.result()
+            results += out
+            frames += fin
+            read |= pages
+            slowest = max(slowest, n)
+        results.append((len(read) == 38, f"{len(people)} names read {len(read)} of 38 pages; the longest took {slowest / 60:.0f} seconds to its number"))
+        results += [r for f in named[-3:] + [last] + first for r in f.result()]
+    results += [(all(ok for ok, _ in frames), f"{len(jobs) + len(pair_jobs) + len(groups)} games: 262 lines a frame, reads and writes in bounds, stack clear"
                  + "".join("; " + t for ok, t in frames if not ok))]
     results.append((longest < 60 * 30, f"the longest reveal took {longest / 60:.0f} seconds"))
     report(results)

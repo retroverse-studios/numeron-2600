@@ -7,6 +7,7 @@
 ;   NuStr     words from a data slice to the picture
 ;   NuPut     one byte to the picture
 ;   Peek      one byte of a data slice
+;   NamePeek, NamePoke   one byte of the second bank of RAM, where name.inc keeps the name
 ;   Sound, Play0, Play1   the two voices, for both parts of the program
 
 ; The zone of each row, by the kernel's index: 79 - row.
@@ -152,6 +153,22 @@ Peek    ldx dslice
         stx $3F
         rts
 
+; NamePeek: A = byte Y of the second bank. NamePoke: A to it. Both change X.
+NamePeek
+        ldx #1
+        stx $3E
+        lda $F000,y
+        ldx curslice
+        stx $3F
+        rts
+NamePoke
+        ldx #1
+        stx $3E
+        sta $F400,y
+        ldx curslice
+        stx $3F
+        rts
+
 ; ---------------------------------------------------------------- sound
 ; Two voices. A sound is a list of steps: tone, pitch, volume, frames. 0 frames ends it.
         SUBROUTINE
@@ -220,3 +237,35 @@ SFX_WIN   = * - SfxTab
         .byte 4, 29, 8, 7,   4, 23, 8, 7,   4, 19, 8, 7,   4, 14, 9, 14,  4, 19, 7, 7,   4, 14, 9, 30,  4, 14, 4, 14,  0, 0, 0, 0
 SFX_WIN2  = * - SfxTab          ; under it
         .byte 12, 19, 7, 14, 12, 15, 7, 14, 12, 19, 7, 21, 12, 9, 7, 30,  12, 9, 3, 14,  0, 0, 0, 0
+
+; ---------------------------------------------------------------- for a name (name_shared.inc)
+; Digits: A as hundreds, tens and units in bi, bj and bk. Y = where the first is, 0-2.
+        SUBROUTINE
+Digits  ldx #0
+        stx bi
+        stx bj
+.h      cmp #100
+        bcc .t
+        sbc #100
+        inc bi
+        bne .h
+.t      cmp #10
+        bcc .u
+        sbc #10
+        inc bj
+        bne .t
+.u      sta bk
+        ldy #0
+        lda bi
+        bne .out
+        iny
+        lda bj
+        bne .out
+        iny
+.out    rts
+
+NDist   .byte 8, 7, 6, 5, 4, 3, 2, 1, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8
+NRain   .byte $1A, $2A, $3A, $4A, $5A, $6A, $7A, $8A, $9A, $AA, $BA, $CA, $DA, $EA, $FA, $1C
+BigAt   .byte 0, 2, 4           ; the first column of three digits, two, or one
+NT36    .byte 0, 36, 72, 108
+        include "name_fixed.inc"

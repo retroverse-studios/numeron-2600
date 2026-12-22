@@ -57,3 +57,18 @@ The model proposed nine coloured bands for NUMERON and twelve for ASTRON, one fo
 - The tests cover every pair. They became slow, so the pair tests jump over the drawing of the picture, which always takes the same time, and check that the jump lands in the right place.
 
 **Waiting for Michael.** The sound of the two notes, and whether the pairs are funny.
+
+**Names.** Michael: "Let's do names."
+
+**Build 0.5, the same day.** NUMBERS IN MY NAME.
+
+- The letters are worth 1 to 9 and then start again, so the keyboard has nine to a row. Every letter stands over its own number, and the letters fall on nine piles under those columns. The piles took the place of the nine coloured bands in the brief.
+- Each number has a note, the same ones as in the match, so every name plays its own tune.
+- The name has a page, and so have its vowels and its consonants, called the HEART and the FACE. The app calls them Expression, Soul Urge and Personality. A name with no vowels gets a page that says so.
+- The five systems are a screen, not a setting. For names in our letters the app has three different tables among the five, and Chaldean is the one that goes by sound.
+- The first menu now has five choices and shows four at a time.
+- It ran 1.3K over its slice and was split in two. The part both halves need is assembled in each, at the same addresses.
+- The tests found a crash: ANOTHER NAME jumped to code that is only in the other half.
+- There is now room for one more voice, not two.
+
+**Waiting for Michael.** Is typing a name with the stick quick enough, and do the names make good tunes?

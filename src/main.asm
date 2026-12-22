@@ -5,7 +5,8 @@
 ; slice 0; what follows the answer is room 1, in slice 3. Slices 1 and 2 are
 ; pictures and words, made by tools/data.py, the
 ; title screen is room 2, in slice 4, two people compared are room 3, in
-; slice 5, and the words of every fortune start at slice 6.
+; slice 5, and the words of every fortune start at slice 6. The numbers in a
+; name are rooms 4 and 5, in slices 11 and 12.
 
         processor 6502
 
@@ -16,6 +17,8 @@ SL_WORDS        = 2
 SL_REPORT       = 3             ; room 1: the menu and the reading
 SL_TITLE        = 4             ; room 2: the title screen
 SL_MATCH        = 5             ; room 3: two people compared
+SL_NAME         = 11            ; room 4: the numbers in a name,
+SL_NAME2        = 12            ; and room 5
 SL_FORTUNE      = 6             ; and the reading's words, from here on
 
 KIT_SCANLINES   = 1             ; a picture that does not flicker
@@ -62,6 +65,7 @@ ZPEND
         org SL_TITLE * $800
         rorg $F000
         include "title.inc"
+        include "name_far.inc"
         ECHO "slice 4, the title:", [$F800 - *]d, "bytes free"
 
         org SL_MATCH * $800
@@ -71,9 +75,23 @@ ZPEND
 
         include "fortune.inc"   ; its own slices
 
-        org (SL_FORTUNE + FORTUNE_SLICES) * $800
+        IF SL_FORTUNE + FORTUNE_SLICES > SL_NAME
+            ECHO "the fortunes run into the name's slice"
+            ERR
+        ENDIF
+        org SL_NAME * $800
         rorg $F000
-        ds (SLICES - 1 - SL_FORTUNE - FORTUNE_SLICES) * $800, $FF
+        include "name.inc"
+        ECHO "slice 11, a name:", [$F800 - *]d, "bytes free"
+
+        org SL_NAME2 * $800
+        rorg $F000
+        include "name_sum.inc"
+        ECHO "slice 12, its sum:", [$F800 - *]d, "bytes free"
+
+        org (SL_NAME2 + 1) * $800
+        rorg $F000
+        ds (SLICES - 2 - SL_NAME2) * $800, $FF
 
         SUBROUTINE              ; the kit's local labels start afresh
         include "kit_fixed.inc"

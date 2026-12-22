@@ -4,7 +4,8 @@
 ; reading has three cards, LIGHT, TRUTH and SHADOW, of two pages each. Down
 ; and up turn the pages, and run on from card to card; left and right change
 ; the card. The words are packed: tools/fortune.py. For two people, match.inc
-; sends for a reading of one card, YOU TWO.
+; sends for a reading of one card, YOU TWO; for a name, name_sum.inc sends for
+; one of three cards, a page each: NAME, HEART and FACE.
 ;
 ; game.inc gets here by adding 1 to `room`, with rmode $FF, and Leave goes
 ; back. The picture is not cleared between them. The sums are over by now,
@@ -17,8 +18,8 @@ rlh     = term                  ; and its right half is next
 rbl     = term+1                ; the reading's line to draw next, 0-5. 6: none
 rbs     = term+2                ; 0 unpack it, 1 its left half, 2 its right
 rm      = term+3                ; columns of the middle line still to draw
-rsel    = ti                    ; the menu's choice, 0-3
-rcard   = field                 ; 0 light, 1 truth, 2 shadow, 3 the two of you
+rsel    = ti                    ; the menu's choice, 0-4. Four show at a time
+rcard   = field                 ; 0 light, 1 truth, 2 shadow, 3 the two of you, 4-6 a name
 rpage   = rep                   ; 0 or 1
 buf     = target                ; 24 bytes, to du: a line of the reading, unpacked
         IF buf + 24 > dg
@@ -63,16 +64,28 @@ Arrive  ldx #0
         lda #R_CHOOSE
         sta head
         lda first
-        beq .out
+        beq .one
         lda state               ; two people: from match.inc, for their reading,
         cmp #ST_READ
         bne .match
         lda #3
-        sta rcard
+        bit first
+        bpl .card
+        lda #4                  ; or a name, from name_sum.inc
+.card   sta rcard
         stx rpage
         stx rl
         inc rpend
 .out    rts
+.one    lda state               ; back from a name: draw the menu
+        cmp #ST_MENU
+        bne .out
+        lda #ST_END
+        sta state
+        stx rl
+        lda #2
+        sta rpend
+        rts
 .match  lda #3                  ; or on the way there, after the second answer
         sta room
         lda #$FF
@@ -119,18 +132,25 @@ Leave   sta state
         and #$20
         beq .up
         inx
-        cpx #4
+        cpx #5
         bcc .set
         ldx #0
         beq .set
 .up     dex
         bpl .set
-        ldx #3
+        ldx #4
 .set    stx rsel
+        lda rl
+        ora #$1E
+        sta rl
+        lda #0
+        sta rlh
         lda #SFX_MOVE
         jmp Play0
 .choose ldx rsel
         beq .read
+        dex
+        beq .name
         dex
         beq .match
         dex
@@ -141,6 +161,12 @@ Leave   sta state
         sta first
         lda #ST_PAIR
         bne Leave
+.name   lda #4                  ; to name.inc
+        sta room
+        lda #$FF
+        sta rmode
+        lda #SFX_COIN
+        jmp Play0
 .read   stx rcard
         stx rpage
         lda #SFX_COIN
@@ -201,12 +227,26 @@ Reading bit btnNew
 ; Two people: one card, and every way turns its page.
 .pair   and #$F0
         beq Turnover
+        bit first
+        bmi .three
         and #$A0                ; right or down: the second
         beq .p
         lda #1
 .p      cmp rpage
         beq .stop
         bne .new
+
+; A name: three cards, and every way goes on or back by one.
+.three  and #$A0
+        beq .less
+        inx
+        cpx #7
+        bcs .stop
+        bcc .first
+.less   dex
+        cpx #4
+        bcs .first
+        bcc .stop
 
 ; Turnover: the top line takes turns.
 Turnover
@@ -237,8 +277,11 @@ MainHead
         beq .put
         lda #R_PAIR
         ldx first
+        beq .num
+        bpl .put
+        lda #R_NAME
         bne .put
-        lda total
+.num    lda total
         jsr NumIdx
         txa
         clc
@@ -292,7 +335,9 @@ RpStep  lda iris
 .menu   sta rmode
         lda first
         beq .one
+        asl
         lda #3                  ; two people: back to match.inc's menu
+        adc #0                  ; a name: to name_sum.inc's, by way of name.inc
         sta room
         lda #$FF
         sta rmode
@@ -372,7 +417,11 @@ RpColours
         bne .read
         lda #$1C
         sta zc+Z_MID
-        ldx rsel
+        jsr Above
+        lda rsel
+        sec
+        sbc bi
+        tax
         lda frame
         and #$10
         beq .dim
@@ -387,7 +436,17 @@ RpColours
         sta zc+Z_LINE+1
         rts
 
-CardHue .byte $10, $90, $50, $C0 ; gold, blue, purple, green
+; Above: how many of the menu's choices are off the top, in bi. X is kept.
+        SUBROUTINE
+Above   lda rsel
+        sec
+        sbc #3
+        bcs .a
+        lda #0
+.a      sta bi
+        rts
+
+CardHue .byte $10, $90, $50, $C0, $10, $40, $90 ; gold, blue, purple, green; gold, red, blue
 RpLum   .byte $0E, $0E, $0E, $0C, $0C, $0C, $0E, $0E, $0E, $0C, $0C, $0C, $0E, $0E, $0E, $0C, $0C, $0C
 RpDist  .byte 8, 7, 6, 5, 4, 3, 2, 1, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8
 RpRain  .byte $1A, $2A, $3A, $4A, $5A, $6A, $7A, $8A, $9A, $AA, $BA, $CA, $DA, $EA, $FA, $1C
@@ -437,12 +496,23 @@ RpMid   dec rm
         beq .t                  ; 0: LIFE PATH
         ldx rcard
         lda Times12+1,x
+        ldy rm
+        cpy #9
+        bcc .t
+        bit first
+        bmi .num
 .t      clc
         adc rm
         tay
-        lda TileLo,y
+        lda Tile,y
+.med    sta sptr                ; ten bytes each, from Med
+        asl
+        asl
+        adc sptr                ; 40 at most: carry is clear
+        asl
         sta sptr
-        lda TileHi,y
+        lda #>Med
+        adc #0
         sta sptr+1
         lda #SL_WORDS
         sta dslice
@@ -453,7 +523,32 @@ RpMid   dec rm
         ldx rm
         jmp NuCol
 
-Times12 .byte 0, 12, 24, 36, 48
+.num    lda #M_BLANK            ; a name's number, in columns 9 and 10, or 9 alone
+        cpy #11
+        bcs .med
+        jsr CardNum
+        cmp #10
+        bcc .one
+        ldy #0                  ; 11, 22 or 33: the same digit twice
+.e      iny
+        sbc #11
+        bne .e
+        tya
+        bpl .med
+.one    ldy rm
+        cpy #9
+        beq .med
+        lda #M_BLANK
+        bne .med
+
+; CardNum: the number of a name's card, in A.
+CardNum lda rcard
+        clc
+        adc #NA_NUMS-4
+        tay
+        jmp NamePeek
+
+Times12 .byte 0, 12, 24, 36, 48, 60, 72, 84
 
 ; RpBig: the next column of the giant number, as BigUnit in game.inc.
         SUBROUTINE
@@ -520,7 +615,8 @@ FindPage
         asl
         adc rpage
         bpl .got
-.two    lda rpage
+.two    bmi .name
+        lda rpage
         beq .pair
         lda both
         jsr NumIdx
@@ -542,6 +638,19 @@ FindPage
         clc
         adc bi
         adc Triangle,x
+        bne .got
+.name   jsr CardNum             ; twelve pages to a card, then two for no such letters
+        cmp #0
+        beq .no
+        jsr NumIdx
+        ldy rcard
+        txa
+        clc
+        adc NameCard-4,y
+        bne .got
+.no     lda rcard               ; 5, the heart, or 6, the face
+        clc
+        adc #PG_NAME+36-5
 .got    tay                     ; the lists of where pages are lead the first slice
         lda #SL_FORTUNE
         sta dslice
@@ -558,6 +667,7 @@ FindPage
         bpl .l
         rts
 
+NameCard .byte PG_NAME, PG_NAME+12, PG_NAME+24
 Triangle .byte 0, 1, 3, 6, 10, 15, 21, 28, 36, 45, 55
 ListLo  .byte <PageLo, <PageHi, <PageSl
 ListHi  .byte >PageLo, >PageHi, >PageSl
@@ -648,8 +758,10 @@ RpLine  ldx #0
         beq .words
         lda rmode
         bne .read
+        jsr Above
         txa
         clc
+        adc bi
         adc #R_MENU1-1
         bne .words
 .read   lda ReadStr-1,x
@@ -661,7 +773,13 @@ RpLine  ldx #0
         beq .words
 .r      cpx #2
         bne .words
+        bit first
+        bpl .p
+        lda rcard
         clc
+        adc #R_NPAGE1-4
+        bne .words
+.p      clc
         adc rpage
 .words  tay
         lda RWordLo,y

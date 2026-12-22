@@ -8,13 +8,16 @@ middle line (8 by 10) and every line of small words, 24 cells each. A picture
 is stored a column of 8 dots at a time, bottom row first, as the kernel counts.
 tables.inc has the addresses the game looks up, and the names of the words.
 fortune.inc and report_tables.inc are the same for the reading, and
-title_pic.inc and title_pieces.inc for the title screen.
+title_pic.inc and title_pieces.inc for the title screen. The name_ files are for
+the numbers in a name.
 """
 import math, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from font import cells  # noqa: E402
+from font import G as SMALL, cells  # noqa: E402
 from fortune import CARDS, NUMBERS, pack, pages, wrap  # noqa: E402
+from names import name_pages  # noqa: E402
+from model import CHALDEAN  # noqa: E402
 from pairs import PAIRS, TOGETHER, TOGETHER_NUMBERS  # noqa: E402
 import title  # noqa: E402
 
@@ -79,8 +82,11 @@ MED = {
     "T": ".###### ...##.. ...##.. ...##.. ...##..", "U": "##...## ##...## ##...## ##...## .#####.",
     "V": "##...## ##...## ##...## .##.##. ..###..", "W": "##...## ##...## ##.#.## ###.### ##...##",
     "Y": "##...## .##.##. ..###.. ...##.. ...##..",
+    "K": "##...## ##..##. #####.. ##..##. ##...##", "Q": ".#####. ##...## ##.#.## ##..##. .###.##",
+    "X": "##...## .##.##. ..###.. .##.##. ##...##", "Z": "####### ....##. ..###.. .##.... #######",
+    "-": "....... ....... .#####. ....... .......", "_": "....... ....... ....... ....... #######",
 }
-MED_ORDER = "0123456789 +=" + "".join(sorted(c for c in MED if c.isalpha()))
+MED_ORDER = "0123456789 +=ABCDEFGHIJKLMNOPQRSTUVWXYZ-_"     # tables of addresses stop at Z
 MONTHS = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split()
 
 # The opening picture's name, 5 by 7.
@@ -101,13 +107,15 @@ WORDS = [
 
 # The menu's and the reading's, all centred.
 RWORDS = [("NONE", ""), ("CHOOSE", "WHAT NEXT?"),
-          ("MENU1", "TELL MY FORTUNE"), ("MENU2", "MATCH WITH A FRIEND"), ("MENU3", "SEE THE SUMS AGAIN"), ("MENU4", "ANOTHER DATE"),
+          ("MENU1", "TELL MY FORTUNE"), ("MENU2", "NUMBERS IN MY NAME"),
+          ("MENU3", "MATCH WITH A FRIEND"), ("MENU4", "SEE THE SUMS AGAIN"), ("MENU5", "ANOTHER DATE"),
           ("HOW", "UP, DOWN, THEN FIRE"), ("PAIR", "THE TWO OF YOU"), ("MADD", "YOU AND YOUR FRIEND"),
           ("MTOP1", "BEHOLD! THE NUMBER FOR"), ("MTOP2", "GOLD YOU, BLUE FRIEND"), ("MTOP3", "UP, DOWN, THEN FIRE"),
           ("SAME", "TWO OF A KIND!"), ("CLASH", "THESE NUMBERS CLASH"), ("NEITHER", "NO CLASH HERE"),
           ("MMENU1", "TELL OUR FORTUNE"), ("MMENU2", "ANOTHER FRIEND"), ("MMENU3", "START AGAIN"),
           ("PAGE1", "PAGE 1 OF 2"), ("PAGE2", "PAGE 2 OF 2"), ("HELP1", "UP, DOWN  TURN PAGE"), ("HELP2", "LEFT, RIGHT  NEXT CARD"),
-          ("BACK", "FIRE: GO BACK"),
+          ("BACK", "FIRE: GO BACK"), ("NAME", "WHAT YOUR NAME SAYS"),
+          ("NPAGE1", "PAGE 1 OF 3"), ("NPAGE2", "PAGE 2 OF 3"), ("NPAGE3", "PAGE 3 OF 3"),
           ("NUM", "YOUR NUMBER IS 1")] + [(f"NUM{n}", f"YOUR NUMBER IS {n}") for n in NUMBERS[1:]]
 
 
@@ -166,6 +174,8 @@ def report(out):
     ps += [wrap(PAIRS[a, b]) for i, b in enumerate(NUMBERS) for a in NUMBERS[:i + 1]]
     pg_together = len(ps)
     ps += [wrap(TOGETHER[n]) for n in TOGETHER_NUMBERS]
+    pg_name = len(ps)
+    ps += [wrap(x) for x in name_pages()]
     pairs, packed = pack([cells(x) for p in ps for x in p])
     where, slices = [], [[0] * 3 * len(ps)]             # the first slice starts with where every page is
     for i in range(len(ps)):
@@ -193,10 +203,12 @@ def report(out):
         for i, (name, _) in enumerate(RWORDS):
             f.write(f"R_{name} = {i}\n")
         table_(f, "RWord", [f"RWords+{i * 24}" for i in range(len(RWORDS))])
-        f.write(f"PG_PAIRS = {pg_pairs}\nPG_TOGETHER = {pg_together}\n")
+        f.write(f"PG_PAIRS = {pg_pairs}\nPG_TOGETHER = {pg_together}\nPG_NAME = {pg_name}\n")
         table_(f, "RpG", [f"Giant+{d * 4 * H}" for d in range(10)])
         tiles = " LIFE  PATH " + "".join(c.center(12) for c in CARDS + ("YOU TWO",))
-        table_(f, "Tile", [f"Med+{MED_ORDER.index(c) * 10}" for c in tiles])
+        tiles += "  NAME =     HEART =      FACE =    "
+        f.write("Tile\n")
+        bytes_(f, [MED_ORDER.index(c) for c in tiles])
         for k, name in enumerate(("PairA", "PairB")):
             f.write(name + "\n")
             bytes_(f, [p[k] for p in pairs])
@@ -207,13 +219,78 @@ def match(out):
     with open(os.path.join(out, "match_tables.inc"), "w") as f:
         f.write("; made by tools/data.py. Do not edit.\n")
         table_(f, "MWord", [f"RWords+{i * 24}" for i in range(len(RWORDS))])
-        table_(f, "MMed", [f"Med+{i * 10}" for i in range(len(MED_ORDER))])
+        table_(f, "MMed", [f"Med+{i * 10}" for i in range(MED_ORDER.index("-"))])
         table_(f, "MG", [f"Giant+{d * 4 * H}" for d in range(10)])
         f.write("YouTwo\n")
         bytes_(f, [MED_ORDER.index(c) for c in " YOU TWO    "])
         for name, top in (("WSmall", 6), ("WHalf", 9)):
             f.write(name + "\n")
             bytes_(f, wave(top))
+
+
+# The name's screens: NAME, words, and whether to centre them.
+NWORDS = [
+    ("NONE", "", 1), ("ASK", "WHAT IS YOUR NAME?", 1),
+    # what the key under the cursor does: letters, dash, DEL, GAP, END
+    ("KEY", "         IS WORTH      ", 0), ("DASH", "A DASH: WORTH NOTHING", 1), ("DEL", "RUB OUT A LETTER", 1),
+    ("GAP", "LEAVE A SPACE", 1), ("END", "THAT IS MY NAME", 1),
+    ("HELP1", "STICK  FIND A LETTER", 1), ("HELP2", "FIRE  TAKE IT", 1), ("HELP3", "END  ADD IT UP", 1),
+    ("FALL", "LETTERS INTO NUMBERS", 1), ("NINE", " 1 2 3 4 5 6 7 8 9      ", 0), ("PILE", "A PILE FOR EACH NUMBER", 1),
+    ("ADD", "ADD THEM UP", 1),
+    ("FOR", "BEHOLD! THE NUMBER FOR", 1), ("HOW", "UP, DOWN, THEN FIRE", 1),
+    ("MENU1", "WHAT DOES IT SAY?", 1), ("MENU2", "FIVE OLD SYSTEMS", 1), ("MENU3", "ANOTHER NAME", 1), ("MENU4", "GO BACK", 1),
+    ("SAME", "ONE NAME, ADDED UP BY", 1), ("AGREE", "THEY ALL AGREE", 1), ("DIFFER", "THEY DO NOT ALL AGREE", 1),
+    ("SOUND", "CHALDEAN GOES BY SOUND", 1), ("ORDER", "THE REST GO BY ORDER", 1), ("BACK", "FIRE: GO BACK", 1),
+]
+
+
+def name_tables(out):
+    """The tables of a name: the fixed slice's, the words, the keyboard's and the systems'."""
+    with open(os.path.join(out, "name_fixed.inc"), "w") as f:
+        f.write("; made by tools/data.py. Do not edit.\n")
+        for i, (n, _, _) in enumerate(NWORDS):
+            f.write(f"N_{n} = {i}\n")
+        far = len(NWORDS) - NFAR            # the last few words have no room beside the rest
+        f.write(f"N_FAR = {far}\n")
+        table_(f, "NWord", [f"NWords+{i * 24}" if i < far else f"NFarWords+{(i - far) * 24}" for i in range(len(NWORDS))])
+        table_(f, "NG", [f"Giant+{d * 4 * H}" for d in range(10)])
+    with open(os.path.join(out, "name_systems.inc"), "w") as f:
+        f.write("; made by tools/data.py. Do not edit.\nNWords\n")
+        for x in NWORDS[:far]:
+            bytes_(f, nword(*x))
+        f.write("NSystem\n")
+        for text in ("PYTHAGOREAN", "CHALDEAN...", "KABBALISTIC", "LO SHU.....", "ABJAD......"):
+            bytes_(f, [ord(c) for c in text])
+        f.write("NMidText\n")
+        for text in (" YOUR NAME  ", "FIVE SYSTEMS"):
+            bytes_(f, [MED_ORDER.index(c) for c in text])
+    with open(os.path.join(out, "name_far.inc"), "w") as f:
+        f.write("; made by tools/data.py. Do not edit.\nNFarWords\n")
+        for x in NWORDS[far:]:
+            bytes_(f, nword(*x))
+    with open(os.path.join(out, "name_keys.inc"), "w") as f:
+        f.write("; made by tools/data.py. Do not edit.\nChaldean\n")
+        bytes_(f, [CHALDEAN[chr(65 + i)] for i in range(26)])
+        f.write("SpecPic\n")                     # DEL, GAP and END: 16 dots by 10 each
+        for text in SPECIAL:
+            bytes_(f, columns(special(text)))
+
+
+NFAR = 8
+
+
+def nword(_, text, centre):
+    t = line(text, 0) if centre else cells(text)
+    assert len(t) == 24, text
+    return [ord(c) for c in t]
+
+
+SPECIAL = ("DEL", "GAP", "END")
+
+
+def special(text):
+    """A key two columns wide: three small letters, each row drawn twice."""
+    return [[c == "#" for c in "." + ".".join(SMALL[ch][r][:3] for ch in text) + "...."] for r in range(5) for _ in range(2)]
 
 
 def wave(top):
@@ -257,6 +334,7 @@ def main(out):
     report(out)
     title_pic(out)
     match(out)
+    name_tables(out)
     with open(os.path.join(out, "pics.inc"), "w") as f:
         f.write("; made by tools/data.py. Do not edit.\nGiant\n")
         for d in range(10):
@@ -284,7 +362,7 @@ def main(out):
             table_(f, name, exprs)
         table("Giant", [f"Giant+{d * 4 * H}" for d in range(10)] + ["Empty36"])
         table("Logo", [f"Logo+{c * H}" for c in range(12)])
-        table("Med", [f"Med+{i * 10}" for i in range(len(MED_ORDER))])
+        table("Med", [f"Med+{i * 10}" for i in range(MED_ORDER.index("-"))])
         table("Word", [f"Words+{i * 24}" for i in range(len(WORDS))])
         f.write("Mon3\n")
         for m in MONTHS:

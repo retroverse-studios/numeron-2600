@@ -12,7 +12,7 @@ The sums are digit sums, so the console does them itself. The meaning belongs to
 
 1. **Enter a birth date**, then a name of up to 24 letters. The name can be skipped.
 2. **Watch the reveal.** Each step of the sum is shown, with a sound for each. This is the part that has to be fun.
-3. **See the nine bands.** One coloured band for each number, 1 to 9. Yours light up, each labelled with what it is.
+3. **See the nine piles.** One for each number, 1 to 9. Each letter of the name drops on the pile for its number. Built in place of nine coloured bands.
 4. **Read a number.** Three cards: LIGHT, TRUTH and SHADOW. Left and right change the card, up and down turn its pages.
 
 ## The numbers (proposed for version one)
@@ -35,9 +35,7 @@ The final reduction stops at the master numbers 11, 22 and 33. A Life Path adds 
 
 *Many Worlds* already has the display this needs: the lab kit's picture of 96 by 80 dots, 24 letters to a line, with a colour for each zone of rows. Start from that, not from the lab kit's menu of rooms.
 
-- Nine bands of 8 rows are 72 rows, which leaves 8 for a heading.
 - A row can have one colour and no more.
-- Master numbers need a place of their own. One way: 11 lights the 2 band, 22 the 4 and 33 the 6, with a different flash.
 
 Format: 3E, as in *Many Worlds*, with no processor in the cartridge.
 
@@ -49,7 +47,7 @@ Michael's idea, 2026-12-22: a carnival fortune teller. Built the same day: the m
 
 Built 2026-12-22 for the Life Path: eleven numbers (33 cannot come from a date) by three cards by two pages of six lines, 66 pages in the voice of a fairground fortune machine. They are in `tools/fortune.py`. With the 78 pages for two people they pack to about 8K of the 32K.
 
-Michael would like more than one voice. A second and a third, solemn and dry, would be under 4K each for one person's readings, and there is room for both. There is not room for the pairs in three voices as well.
+Michael would like more than one voice. A second and a third, solemn and dry, would be under 4K each for one person's readings, and there is room for both. There is not room for the pairs in three voices as well. Since names were built there are two slices left, 4K, which is one more voice and not two.
 
 ## Controls
 
@@ -59,7 +57,7 @@ Michael would like more than one voice. A second and a third, solemn and dry, wo
 
 ## Later, perhaps
 
-- The app's five systems side by side, once there are names. All five do the same sum on a birth date, so there is nothing to choose before then. On names, by the app's tables, only Chaldean can give a different digit; the other four agree, except when one stops at a master number.
+- The app's five systems side by side: built in 0.5. All five do the same sum on a birth date, so there is nothing to choose there. On names, by the app's tables, only Chaldean can give a different digit; the other four agree, except when one stops at a master number.
 - Your number for today. The console has no clock, so today's date would have to be entered.
 
 ## Order of work
@@ -68,7 +66,7 @@ Michael would like more than one voice. A second and a third, solemn and dry, wo
 2. The date entry and the reveal on the console, with sound. Built 2026-12-22, build 0.1. Michael plays it and judges whether the reveal is fun before anything else is built.
 3. The menu and the readings, a page at a time. Built 2026-12-22, build 0.2.
 4. Two people compared, from two birth dates. Built 2026-12-22, build 0.4. By the app's rules the two Life Paths are added, and three pairs clash by tradition (1 and 8, 4 and 5, 3 and 7). The chart is the app's resonance scope: a wave for each person and one for both. As in the app there is no score. Each of the 66 pairs has a page of its own (`tools/pairs.py`), and so has each number a pair can make.
-5. The name entry, then the five systems side by side, and the nine bands.
+5. The name entry, the nine piles, a page each for the name, its vowels and its consonants (`tools/names.py`), and the five systems side by side. Built 2026-12-22, build 0.5.
 6. The other voices.
 7. Manual, web page. The title screen was built early, 2026-12-22.
 

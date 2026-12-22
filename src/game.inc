@@ -23,6 +23,7 @@ ST_END  = 2
 ST_BACK = 3                     ; from report.inc: ask for a date
 ST_AGAIN = 4                    ; from report.inc: the same sums again
 ST_PAIR = 5                     ; ask for a friend's date, and keep `first`
+ST_MENU = 7                     ; from name.inc: the menu again
 ST_READ = 6                     ; between match.inc and report.inc: the pair's reading
 G_NONE  = $FF
 G_LOGO  = $FE
