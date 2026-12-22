@@ -108,3 +108,5 @@ The model proposed nine coloured bands for NUMERON and twelve for ASTRON, one fo
 - The painting took two tries: see [`art/README.md`](art/README.md).
 - The history is less old than it is often said to be. The model found no good evidence for a Babylonian origin of the "Chaldean" system, which our app states as fact, so the manual says that.
 - The app already has `numeron.retroverse.studio`, so the cartridge lives at `numeron-2600.retroverse.studio`.
+
+**Version 1.0, the same day.** The page went live and the cartridge got a card on the studio's 2600 page. The model offered to call it 1.0 when Michael was happy with how it plays. "Happy with it." Version 1.0 is build 0.8 unchanged, byte for byte.

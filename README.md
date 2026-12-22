@@ -6,7 +6,7 @@ A numerology toy for the **Atari 2600**. Enter a birth date and a name, watch th
 
 The sums are real. The meaning belongs to the tradition, and nothing here predicts anything.
 
-**Status, 2026-12-22:** build 0.8. A tin fortune teller takes your coin. The cartridge asks for a birth date, adds the digits up on screen, gives the Life Path number, and tells your fortune: three cards of two pages for each number, in two voices. It can match you with a friend. It can also add up your name, letter by letter, tell a fortune from that, and compare five old systems.
+**Status, 2026-12-22:** version 1.0. A tin fortune teller takes your coin. The cartridge asks for a birth date, adds the digits up on screen, gives the Life Path number, and tells your fortune: three cards of two pages for each number, in two voices. It can match you with a friend. It can also add up your name, letter by letter, tell a fortune from that, and compare five old systems.
 
 ## Play it
 

@@ -4,7 +4,7 @@ Some people in the Atari 2600 scene would rather not play or support work made w
 
 ## Where the project is
 
-Build 0.8, made on 2026-12-22: the title screen, the date, the sums, the Life Path number, a menu, the fortunes in two voices, two people compared, and the numbers in a name. There is a manual, a box, cartridge labels and a web page.
+Version 1.0, made on 2026-12-22: the title screen, the date, the sums, the Life Path number, a menu, the fortunes in two voices, two people compared, and the numbers in a name. There is a manual, a box, cartridge labels and a web page.
 
 ## What generative AI models did
 
