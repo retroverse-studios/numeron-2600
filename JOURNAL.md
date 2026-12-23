@@ -110,3 +110,7 @@ The model proposed nine coloured bands for NUMERON and twelve for ASTRON, one fo
 - The app already has `numeron.retroverse.studio`, so the cartridge lives at `numeron-2600.retroverse.studio`.
 
 **Version 1.0, the same day.** The page went live and the cartridge got a card on the studio's 2600 page. The model offered to call it 1.0 when Michael was happy with how it plays. "Happy with it." Version 1.0 is build 0.8 unchanged, byte for byte.
+
+## 2026-12-23, the trailer
+
+Made with Trailerwright from the cartridge itself. It tells the fortune of 14 July 1987, spells ADA, and matches with a friend. The paintings, music and voice were made with generative AI models. It sits above the box painting on the page.

@@ -16,6 +16,7 @@ Version 1.0, made on 2026-12-22: the title screen, the date, the sums, the Life 
 - **Manual.** Wrote it, and looked up the history in it. Its sources are listed at the end.
 - **Box and labels.** An image model painted the picture; [`art/README.md`](art/README.md) has the words it was given. A script, also written by a model, sets the lettering and the screen pictures.
 - **Site.** Built the web page. Its browser player is the studio's wrapper round 6502.ts, an emulator by Christian Speckner (MIT), which AI did not make.
+- **Trailer.** Made with [Trailerwright](https://github.com/retroverse-studios/trailerwright): models wrote the words and the shot list, painted the pictures between the recorded scenes, made the music and spoke the narration.
 - **Tests.** Wrote the checks described below.
 
 More than one model may be used as the work goes on.
