@@ -126,3 +126,7 @@ While ASTRON was being made, Michael asked whether a report could be got out of 
 - Every square was right on the first run. The timing took longer: one frame in some hundreds was a line too long. The tests now time each piece of the work, and the slowest was cut in two. ASTRON had the same slip and was corrected the same day.
 - One test expected only your own date after backing out of a match. The match had already been made by then, so the friend belonged in the code. The test was wrong.
 - To be tried with a phone: a television, and a console.
+
+## 2026-12-24: a song
+
+*Drop a Coin*, a fairground waltz, is on the page, with a **Listen to the song** button near the top. Generative AI models wrote the words from this project's own documents and made the music and singing, and Michael picked it by ear from three takes. It belongs to [Third Voice](https://third-voice.retroverse.studio/). It is not on the cartridge.
