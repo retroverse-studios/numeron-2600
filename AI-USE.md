@@ -4,13 +4,14 @@ Some people in the Atari 2600 scene would rather not play or support work made w
 
 ## Where the project is
 
-Version 1.0, made on 2026-12-22: the title screen, the date, the sums, the Life Path number, a menu, the fortunes in two voices, two people compared, and the numbers in a name. There is a manual, a box, cartridge labels and a web page.
+Version 1.1, made on 2026-12-24: the title screen, the date, the sums, the Life Path number, a menu, the fortunes in two voices, two people compared, the numbers in a name, and a QR code that opens the report on a phone. There is a manual, a box, cartridge labels and a web page.
 
 ## What generative AI models did
 
 - **Design.** Wrote the brief, the journal and the README. Proposed the nine coloured bands, the digits collapsing on screen, the three readings on the joystick, and building this cartridge before ASTRON.
 
 - **Code.** Wrote the program in assembly, and the Python that makes its pictures and words. The display and copying routines come from our *Many Worlds* and the studio's lab kit, which were also written with generative AI models.
+- **The code for a phone.** Suggested it, wrote the routine that makes a QR code on the console, and wrote the web page that shows, saves and archives the reports.
 - **Words.** Wrote the 66 pages of fortunes for one person, the same number again in a drier voice, 78 more for two, and 38 for names. What each number is said to mean, with its tarot card, planet and colour, comes from our NUMERON app, whose text was also written with generative AI models.
 - **Art and sound.** Drew the title screen, the giant digits and the lettering as shapes in a script, and chose the colours and sounds.
 - **Manual.** Wrote it, and looked up the history in it. Its sources are listed at the end.
@@ -23,7 +24,7 @@ More than one model may be used as the work goes on.
 
 ## What I did
 
-I brought the idea of numerology and astrology cartridges, from our apps NUMERON and ASTRON. I suggested the rows of colour, as in our *Many Worlds*, and two cartridges. I agreed to the plan in the brief. I asked for the readings a page at a time, a choice of systems and a comparison of two people, and I chose the voice of a fairground fortune machine. The title screen, with a carnival fortune teller and a coin to drop, was my idea. I asked for a manual with some background on numerology, a box and labels, and chose to keep the name.
+I brought the idea of numerology and astrology cartridges, from our apps NUMERON and ASTRON. I suggested the rows of colour, as in our *Many Worlds*, and two cartridges. I agreed to the plan in the brief. I asked for the readings a page at a time, a choice of systems and a comparison of two people, and I chose the voice of a fairground fortune machine. The title screen, with a carnival fortune teller and a coin to drop, was my idea. I asked for a manual with some background on numerology, a box and labels, and chose to keep the name. I asked whether a report could be got out of the cartridge, and said what the page should do with one: save it, list the others, delete them, and make an archive.
 
 I am a long-time watcher of the 2600 scene who makes things with AI. I am not an expert on this machine.
 
@@ -36,6 +37,7 @@ Numerology itself, which is an old tradition with many authors. The picture's me
 - I will play it in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. I also have an UnoCart and a Wi-Fi cartridge and plan to test on those.
 - I check the work by playing it. I do not review the code line by line; the automated checks below do that job.
 - `make test` drives the cartridge with the joystick in a model of the console's processor. It enters 21 dates, watches the sums to the end, and compares the steps and the giant number on screen with a Python copy of the rules. It reads every page of every fortune off the screen, and compares the title screen dot for dot. It types 20 names with the joystick, which between them read all 38 pages for names, and checks the keyboard, the piles, the sums and the five systems. It matches all 66 pairs of numbers and checks the sum, the waves and both pages of each. It also checks every way back to your own menu and date, that the title returns after two minutes, that pressing buttons at random breaks nothing, and that every frame is 262 lines.
+- `make test` also makes the code for a phone for over 130 dates, friends and names, and checks every square of it. It compares the web page's report with the Python on 2,000 made-up people: the sums, the words, the pairs and the names. It checks saving, deleting and archives too. The codes are compared with those of a separate QR library, and pictures of the screen were read by two programs that read such codes.
 - `make test-app` compares that Python copy with the NUMERON app's own code for every day from 1900 to 2099, and for about 20,000 made-up names in all five systems.
 
 Mistakes may remain. If you find one, please [open an issue](https://github.com/retroverse-studios/numeron-2600/issues) or send a pull request.

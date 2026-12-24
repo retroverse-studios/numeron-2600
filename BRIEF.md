@@ -71,7 +71,7 @@ Michael would like more than one voice. The dry one was built 2026-12-22, build 
 6. Finding your way about: back from a friend to yourself, a name that is not lost, and the title for each new person. Built 2026-12-22, build 0.6. The audit's small things followed in build 0.7.
 7. A second voice, dry. Built 2026-12-22, build 0.8.
 8. Manual, box, labels and web page. Made 2026-12-22. Build 0.8 became version 1.0 the same day, with no change to the program.
-8. Manual, web page. The title screen was built early, 2026-12-22.
+9. The code for a phone, and the report page. Built 2026-12-24, version 1.1. The cartridge went from 32K to 64K for it.
 
 ASTRON would reuse the date entry, the bands and the reading screen: see `ideas/astron-2600.md` in the studio folder.
 

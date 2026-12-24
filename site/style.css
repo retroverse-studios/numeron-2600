@@ -135,3 +135,6 @@ footer { margin-top:4rem; border-top:1px solid var(--line); padding:1.6rem 0 2.6
   .doc h2, .doc h3 { break-after:avoid; }
   .doc img, .doc .pair, .doc tr, .doc pre { break-inside:avoid; }
 }
+.phone { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:1.8rem; align-items:center; }
+.phone img { width:100%; border:1px solid var(--line); }
+@media (max-width:800px) { .phone { grid-template-columns:minmax(0,1fr); } }

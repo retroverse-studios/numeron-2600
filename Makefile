@@ -14,17 +14,25 @@ all: $(ROM)
 $(GEN)/font.inc: tools/font.py $(KIT)/tools/make_font.py
 	@mkdir -p $(GEN)
 	$(PY) tools/font.py $@
-$(GEN)/pics.inc: tools/data.py tools/font.py tools/fortune.py tools/dry.py tools/title.py tools/pairs.py tools/names.py tools/model.py
+$(GEN)/pics.inc: tools/data.py tools/font.py tools/fortune.py tools/dry.py tools/title.py tools/pairs.py tools/names.py tools/model.py tools/qr.py
 	@mkdir -p $(GEN)
 	$(PY) tools/data.py $(GEN)
 
 $(ROM): $(SRC) $(GEN)/font.inc $(GEN)/pics.inc
 	dasm src/main.asm -Isrc -I$(KIT)/src -I$(GEN) -I$(DASM_INC) -f3 -v0 -o$@ -lbuild/$(NAME).lst -sbuild/$(NAME).sym
-	@size=$$(wc -c < $@); if [ $$size -ne 32768 ]; then echo "FAIL: ROM is $$size bytes, not 32768"; exit 1; fi
+	@size=$$(wc -c < $@); if [ $$size -ne 65536 ]; then echo "FAIL: ROM is $$size bytes, not 65536"; exit 1; fi
 
 test: $(ROM)
 	$(PY) $(KIT)/tools/vendor.py --check .
 	$(PY) tests/test_game.py
+	$(MAKE) test-report
+
+# The web page's report, in site/report/, against the same Python. Needs Node.
+test-report:
+	@mkdir -p build
+	$(PY) tools/web_data.py build/data.js
+	cmp build/data.js site/report/data.js
+	node tests/test_report.mjs
 
 # The rules against the NUMERON app's own code, every day from 1900 to 2099.
 # Needs Node, and the app's repository beside this one.
@@ -35,9 +43,11 @@ test-app:
 # Pillow, pandoc, Chrome, and the studio's landing-kit beside this folder.
 site: $(ROM)
 	cp $(ROM) site/$(NAME).bin
+	cp $(ROM) downloads/$(NAME).bin
+	$(PY) tools/web_data.py site/report/data.js
 	$(PY) tools/compose_print.py site/print
 	node ../landing-kit/pages.mjs
 	node ../landing-kit/pages.mjs check
 
-.PHONY: all test test-app site
+.PHONY: all test test-app test-report site
 .DELETE_ON_ERROR:

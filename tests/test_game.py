@@ -1,7 +1,7 @@
 """Check the cartridge against tools/model.py.
 
     python3 tests/test_game.py        (after make)
-    python3 tests/test_game.py names  (or dates, or pairs: one part, two workers, or JOBS=n)
+    python3 tests/test_game.py names  (or dates, pairs or phone: one part, two workers, or JOBS=n)
 
 Drives the ROM with the joystick in the kit's cycle-exact 6507. Dates are
 entered as a player would, some of them at the ends of months and years, and
@@ -27,7 +27,7 @@ from labtest import Lab, report                 # noqa: E402
 from data import MED, MONTHS, SPECIAL, giant, logo, med, special  # noqa: E402
 from font import G, uncells                     # noqa: E402
 from model import MASTERS, SYSTEMS, letters, life_path, name_numbers, value                     # noqa: E402
-import title                                   # noqa: E402
+import qr, title                               # noqa: E402, E401
 from dry import DRY                             # noqa: E402
 from fortune import CARDS, FORTUNE, NUMBERS, wrap  # noqa: E402
 from names import NAME_CARDS, NAME_NUMBERS, name_page  # noqa: E402
@@ -165,14 +165,14 @@ def turned(g):
     return 999
 
 
-MENU = ["TELL MY FORTUNE", "TELL ME STRAIGHT", "NUMBERS IN MY NAME", "MATCH WITH A FRIEND", "SEE THE SUMS AGAIN", "SOMEONE ELSE'S TURN"]
+MENU = ["TELL MY FORTUNE", "TELL ME STRAIGHT", "NUMBERS IN MY NAME", "MATCH WITH A FRIEND", "SEE THE SUMS AGAIN", "SOMEONE ELSE'S TURN", "SEND TO MY PHONE"]
 
 
 def four(top=0):
     """The four choices on show, with an arrow where there is another."""
     out = MENU[top:top + 4]
-    up = {1: "TELL ME STRAIGHT  up", 2: "NUMBERS IN MY NAMEup"}
-    dn = {0: "MATCH WITH A FRIENDdn", 1: "SEE THE SUMS AGAIN dn"}
+    up = {1: "TELL ME STRAIGHT  up", 2: "NUMBERS IN MY NAMEup", 3: "MATCH WITH A FRIENDup"}
+    dn = {0: "MATCH WITH A FRIENDdn", 1: "SEE THE SUMS AGAIN dn", 2: "SOMEONE ELSE'S TURNdn"}
     return [up.get(top, out[0])] + out[1:3] + [dn.get(top, out[3])]
 
 
@@ -251,12 +251,211 @@ def menu_and_reading(g, n, y, m, d):
     at_menu("the menu after the sums again")
     g.press("U")
     g.frames(6)
-    at_menu("the menu's end", 2)
+    at_menu("the menu's end", 3)
+    g.press(fire=True)
+    expect(*is_code(g, [(y, m, d)]))
+    at_menu("the menu after the code", 3)
+    g.press("U")
+    g.frames(6)
+    at_menu("the menu before its end", 2)
     g.press(fire=True)
     g.frames(60)
     expect("the last choice does not go to the title", g.z("room") == 2 and g.z("iris") == 9 and g.small(68) in title.SAY)
     g.start()
     return not wrong, f"{n}: the menu and six pages" + "".join("; WRONG: " + w for w in wrong)
+
+
+def is_code(g, dates, name="", back=True):
+    """The code for a phone, once it is there: every square of it. Then fire, to the menu."""
+    n = qr.SIZES[qr.VERSION][0]
+    for _ in range(90):
+        if g.z("room") == 6 and g.z("step") == 0 and g.z("state") == g.sym["QS_DONE"]:
+            break
+        g.frame()
+    g.frames(3)
+    want = bytes(qr.picture(qr.VERSION, qr.numeron("".join(f"{y}{m:02d}{d:02d}" for y, m, d in dates), name)))
+    ok = g.z("room") == 6 and bytes(g.m.e3ram[g.sym["RAM_QR"]][:6 * n]) == want
+    if back:
+        g.press(fire=True)
+        g.frames(6)
+        ok = ok and g.z("room") == 1
+    return f"the code for {dates} {name}", ok
+
+
+def timed(g, names):
+    """The longest each of these routines takes, in cycles, from now on."""
+    m, step, at, took, now = g.m, g.m.step, {g.sym[n] & 0xFFFF: n for n in names}, dict.fromkeys(names, 0), []
+
+    def timing():
+        if not now and m.pc in at and g.z("room") == 6:
+            now.extend((at[m.pc], m.clk, m.sp))
+        step()
+        if now and m.sp > now[2]:
+            took[now[0]] = max(took[now[0]], m.clk - now[1])
+            now.clear()
+    m.step = timing
+    return took
+
+
+def codes(seed):
+    """Dates and names put in the cartridge's hands, and every way out of the code."""
+    g, wrong, rnd = Quick(ROM, SYM), [], random.Random(seed)
+    g.start()
+    to_answer(g, (1987, 7, 14))
+    g.press(fire=True)
+    g.frames(20)
+    g.press("U")
+    g.frames(6)
+    took = timed(g, ("QrCopy", "QrDigits", "QrBits", "QrName", "QrEnd", "QrByte"))
+    keep, alphabet = g.m.e3ram[1], "ABCDEFGHIJKLMNOPQRSTUVWXYZ- "
+    names_ = ["", "A", "Z-", "ADA LOVELACE", "W" * 24, "Z " * 11 + "ZZ", "-Z" * 12] if not seed else []
+
+    def poke(name, *vals):
+        for i, v in enumerate(vals):
+            g.m.ram[(g.sym[name] & 0x7F) + i] = v
+
+    def day():
+        y, m = rnd.randrange(1900, 2100), rnd.randrange(1, 13)
+        return y, m, rnd.randrange(1, calendar.monthrange(y, m)[1] + 1)
+    for i in range(45):
+        g.n = 100
+        me, them, name = day(), day() if i % 3 == 1 else None, "".join(rnd.choice(alphabet) for _ in range(rnd.randrange(25)))
+        if names_:
+            name = names_.pop()
+        poke("day", 31, me[1], me[0] - 1900, me[2])
+        keep[g.sym["NA_PAL"]] = bool(them)
+        if them:
+            keep[g.sym["NA_THEIRS"]:g.sym["NA_THEIRS"] + 4] = bytes((31, them[1], them[0] - 1900, them[2]))
+        keep[:len(name)] = bytes(alphabet.index(c) for c in name)
+        keep[g.sym["NA_KEEP"]], keep[g.sym["NA_DONE"]] = (len(name), len(name)) if i % 7 else ((0, 5) if i % 2 else (3, 0))
+        was = [g.z("state", k) for k in range(g.sym["idle"] - g.sym["state"])]
+        g.press(fire=True)
+        if i % 5 == 4:                          # out again before it is finished
+            g.frames(rnd.randrange(30))
+            g.press(fire=True)
+            g.frames(5)
+            if g.z("room") != 1:
+                wrong.append("the menu, in a hurry")
+            g.press(fire=True)
+        what, ok = is_code(g, [me] + ([them] if them else []), name if i % 7 else "")
+        if not ok:
+            wrong.append(what)
+        if [g.small(r) for r in (0, 56, 62, 68, 74)][1:] != four(3) or g.big() != blank_big(g.z("total")) or g.z("iris") != 9:
+            wrong.append(f"the menu after it {[g.small(r) for r in (0, 56, 62, 68, 74)]}")
+        moved = [k for k, v in enumerate(was) if g.z("state", k) != v and g.sym["state"] + k not in
+                 [g.sym[s] + j for s, n in (("sfx", 2), ("sfxt", 2), ("endt", 1), ("head", 1), ("nt", 1), ("term", 1), ("both", 1)) for j in range(n)]]
+        if moved:
+            wrong.append(f"variables changed: {moved}")
+    how = ("select", "reset", "idle")[seed % 3]
+    g.press(fire=True)
+    is_code(g, [me], back=False)
+    if how == "idle":
+        poke("idle", g.sym["IDLE_TURNS"] - 1)
+        g.frames(330)
+        ok = g.z("room") == 2 and g.z("iris") == 9 and g.small(68) in title.SAY
+    else:
+        g.press(**{how: True})
+        g.settle()
+        ok = g.z("room") == 0 and g.z("state") == 0 and g.big() == logo() and g.small(0) == "WHEN WERE YOU BORN?" \
+            and not keep[g.sym["NA_PAL"]] and not keep[g.sym["NA_KEEP"]]
+    out = [(not wrong, f"the code for a phone, 45 times {wrong[:3]}"), (ok, f"and out of it by {how}")]
+    needs = [g.rom[g.sym["SL_QR"] * 2048 + (g.sym["QrNeed"] & 0x7FF) + i] for i in range(1, 7)]
+    out += [(took[k] <= (n - 1) * 64, f"{k} takes {took[k]} cycles at most, and asks for {n * 64}") for k, n in zip(took, needs)]
+    g.finish(out)
+    return out
+
+
+def codes_played():
+    """What goes in the code, as a player makes it: a friend, a name, both, half a name, and the next person."""
+    g, out = Quick(ROM, SYM), []
+    g.start()
+    me, them = (1987, 7, 14), (1962, 2, 4)
+
+    def check(what, dates, name=""):
+        while g.z("rsel") != 6:
+            g.press("D")
+        g.press(fire=True)
+        out.append((is_code(g, dates, name)[1], f"the code after {what}"))
+
+    def choose(n):
+        while g.z("rsel") != n:
+            g.press("D")
+        g.press(fire=True)
+
+    def hold():
+        for _ in range(66):
+            g.frame(fire=True)
+        g.frames(40)
+        assert g.z("room") == 1
+    to_answer(g, me)
+    g.press(fire=True)
+    g.frames(20)
+    check("a date", [me])
+    choose(3)
+    g.settle()
+    g.enter(*them)
+    hold()
+    check("a friend's date, but no match", [me])
+    choose(3)
+    g.settle()
+    to_answer(g, them)
+    g.press(fire=True)
+    g.frames(60)
+    while g.z("step") != 1:
+        g.press(fire=True)
+    g.frames(300)
+    hold()
+    check("a match", [me, them])
+    choose(2)
+    still(g)
+    typed(g, "ADA L")
+    hold()
+    check("half a name", [me, them])
+    choose(2)
+    still(g)
+    typed(g, "!")
+    still(g, 3)
+    hold()
+    check("a match and a name", [me, them], "ADA L")
+    g.press(reset=True)
+    g.settle()
+    to_answer(g, them)
+    g.press(fire=True)
+    g.frames(20)
+    check("another date", [them])
+    g.finish(out)
+    return out
+
+
+def standard():
+    """tools/qr.py against another maker of QR codes, if this computer has it."""
+    try:
+        import qrcode
+        from qrcode.util import MODE_8BIT_BYTE, MODE_ALPHA_NUM, MODE_NUMBER, QRData
+    except ImportError:
+        return [(True, "the codes were not compared with the qrcode library's: it is not here")]
+    ok, rnd = True, random.Random(1)
+    for i in range(60):
+        dates = "".join(f"{rnd.randrange(1900, 2100)}{rnd.randrange(1, 13):02d}{rnd.randrange(1, 29):02d}" for _ in range(1 + i % 2))
+        name = "".join(rnd.choice("ABCDEFGHIJKLMNOPQRSTUVWXYZ-+") for _ in range(i % 25))
+        q = qrcode.QRCode(qr.VERSION, qrcode.constants.ERROR_CORRECT_M, border=0, mask_pattern=qr.MASK)
+        for text, mode in ((qr.SITE, MODE_ALPHA_NUM), ("#", MODE_8BIT_BYTE), (dates, MODE_NUMBER), (name, MODE_ALPHA_NUM)):
+            if text:
+                q.add_data(QRData(text.encode(), mode))
+        q.make(fit=False)
+        ok &= [[bool(v) for v in r] for r in q.get_matrix()] == qr.numeron(dates, name)
+    return [(ok, "60 codes from tools/qr.py are the qrcode library's, square for square")]
+
+
+def to_answer(g, date):
+    """Enter a date and hurry to its number."""
+    g.enter(*date)
+    g.press(fire=True)
+    for _ in range(400):
+        if g.z("state") == 2:
+            break
+        g.press(fire=True)
+    g.settle()
 
 
 def play(job):
@@ -562,7 +761,7 @@ def mash(seed):
                 dark = 0 if g.z("iris") else dark + 1
                 most = max(most, dark)
         rooms.add(g.z("room"))
-    out = [(most < 200 and rooms <= set(range(6)), f"random buttons {seed}: {g.n} frames, in rooms {sorted(rooms)}, never dark for more than {most}")]
+    out = [(most < 200 and rooms <= set(range(7)), f"random buttons {seed}: {g.n} frames, in rooms {sorted(rooms)}, never dark for more than {most}")]
     g.finish(out)
     return out
 
@@ -965,13 +1164,15 @@ if __name__ == "__main__":
         pick.setdefault(life_path(y, m, d)[0], (y, m, d))
     fast = list(pick.values()) + [(1900, 2, 28), (1900, 1, 1), (2099, 12, 31), (2009, 10, 10), (2004, 2, 29)]
     jobs = [([x], False, x == full[0]) for x in full] + [([x], True, False) for x in fast]     # the first runs every frame in full
-    parts = sys.argv[1:] or ["dates", "pairs", "names"]
-    assert set(parts) <= {"dates", "pairs", "names"}, parts
+    parts = sys.argv[1:] or ["dates", "pairs", "names", "phone"]
+    assert set(parts) <= {"dates", "pairs", "names", "phone"}, parts
     results, frames, longest = [], [], 0
     if "dates" not in parts:
         jobs = []
     with ProcessPoolExecutor(max_workers=int(os.environ.get("JOBS", 2)) if sys.argv[1:] else max(1, (os.cpu_count() or 2) - 2)) as ex:
         others = [ex.submit(controls)] if "dates" in parts else []
+        if "phone" in parts:
+            others += [ex.submit(standard), ex.submit(codes_played)] + [ex.submit(codes, s) for s in range(3)]
         if "pairs" in parts:
             others += [ex.submit(friend_ways, how) for how in ("hold", "reset", "select")]
         if "dates" in parts:

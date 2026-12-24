@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your number: NUMERON for the Atari 2600</title>
+<meta name="description" content="The full report from the NUMERON cartridge: your Life Path number, a friend's, and the numbers in your name. Save it, print it, or keep a shelf of them in your browser.">
+<meta name="theme-color" content="#0d1130">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="report/report.css">
+<script type="module" src="report/report.js"></script>
+</head>
+<body class="page-report">
+
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./">NUMERON</a>
+  <nav>
+    <a href="./#play">Play</a>
+    <a href="report.html" aria-current="page">Reports</a>
+    <a href="manual.html">Manual</a>
+    <a href="ai-use.html">How made</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+<noscript><p class="notice">This page needs JavaScript to work out the report.</p></noscript>
+<p id="notice" class="notice" role="status" hidden></p>
+
+<article id="report" hidden>
+  <header class="r-head">
+    <canvas id="digit" width="32" height="36" role="img"></canvas>
+    <div>
+      <p class="over" id="kind"></p>
+      <h1 id="title" tabindex="-1"></h1>
+      <p id="when" class="sub"></p>
+      <ul id="sums" class="sums"></ul>
+      <form id="keep" class="keep">
+        <label for="name">Name this report</label>
+        <input id="name" maxlength="60" autocomplete="off" placeholder="Ada, or the cat">
+        <button class="btn go" id="save">Save</button>
+        <button class="btn" type="button" id="print">Print</button>
+      </form>
+      <div class="voices" role="group" aria-label="Voice">
+        <button class="btn" type="button" data-voice="0">Tell my fortune</button>
+        <button class="btn" type="button" data-voice="1">Tell me straight</button>
+      </div>
+    </div>
+  </header>
+  <div id="parts" class="parts"></div>
+  <section id="friend">
+    <h2>You and a friend</h2>
+    <div class="r-head">
+      <canvas id="waves" width="96" height="60" aria-hidden="true"></canvas>
+      <div>
+        <p id="verdict" class="big"></p>
+        <p id="added" class="sub"></p>
+        <ul id="theirs" class="sums"></ul>
+      </div>
+    </div>
+    <div id="both" class="parts"></div>
+  </section>
+  <section id="letters">
+    <h2 id="who"></h2>
+    <div id="named" class="parts"></div>
+    <h3>One name, five old systems</h3>
+    <dl id="systems"></dl>
+    <p id="agree" class="sub"></p>
+  </section>
+</article>
+
+<section id="shelf">
+  <h2>Your reports</h2>
+  <p class="sub">They are kept in this browser, on this device, and nowhere else. If you clear the browser's data they go too, so keep an archive.</p>
+  <p id="none">Nothing saved yet.</p>
+  <ul id="list"></ul>
+  <div class="buttons">
+    <button class="btn" type="button" id="export">Save an archive</button>
+    <button class="btn" type="button" id="import">Load an archive</button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+  </div>
+</section>
+
+<section id="make">
+  <h2>Make one here</h2>
+  <p class="sub">The cartridge can send a report to your phone: press fire on your answer for the menu, go down to SEND TO MY PHONE, and point the camera at the screen. Or fill this in, with dates from 1900 to 2099.</p>
+  <form id="dates">
+    <label>Birthday <input type="date" id="one" min="1900-01-01" max="2099-12-31" required></label>
+    <label>A friend's, if you like <input type="date" id="two" min="1900-01-01" max="2099-12-31"></label>
+    <label>Your name, if you like <input id="called" maxlength="24" autocomplete="off"></label>
+    <button class="btn go">Add me up</button>
+  </form>
+  <p class="small">This page does the same sums as the cartridge, and uses the same words. The dates and the name are in the part of the link after the #, which a browser does not send to the web site. Nothing here predicts anything.</p>
+</section>
+</main>
+
+<footer><div class="wrap">
+  NUMERON is a <a href="https://2600.retroverse.studio/">RetroVerse Studios</a> cartridge for the Atari 2600, made with the help of generative AI models: <a href="ai-use.html">how</a>.
+  Nothing here predicts anything.
+  Atari and Atari 2600 are trademarks of their owner, which has no part in this.
+</div></footer>
+</body>
+</html>

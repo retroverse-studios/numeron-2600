@@ -255,6 +255,8 @@ NKeys   lda #$FF
         sta kx
         sta ky
         sta fast
+        ldy #NA_DONE
+        jsr NamePoke
         lda #1                  ; not until the stick has been let go
         sta krep
         lda #36

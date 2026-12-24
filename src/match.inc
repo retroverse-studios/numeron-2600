@@ -62,6 +62,15 @@ MtWork  cmp #0
 
         SUBROUTINE
 MtArrive
+        ldy #NA_THEIRS+3        ; the friend's date, for qr.inc
+.k      lda.wy day-NA_THEIRS,y
+        jsr NamePoke
+        dey
+        cpy #NA_THEIRS
+        bcs .k
+        lda #1
+        ldy #NA_PAL
+        jsr NamePoke
         ldx #0
         stx mrl
         stx mrlh
@@ -707,7 +716,7 @@ MtLine  ldx #0
         sta tptr
         lda MWordHi,y
         sta tptr+1
-        lda #SL_WORDS
+        lda #SL_RWORDS
         sta dslice
         lda #12
         sta tlen

@@ -19,7 +19,7 @@ rlh     = term                  ; and its right half is next
 rbl     = term+1                ; the reading's line to draw next, 0-5. 6: none
 rbs     = term+2                ; 0 unpack it, 1 its left half, 2 its right
 rm      = term+3                ; columns of the middle line still to draw
-rsel    = ti                    ; the menu's choice, 0-5. Four show at a time
+rsel    = ti                    ; the menu's choice, 0-6. Four show at a time
 rcard   = field                 ; 0 light, 1 truth, 2 shadow, 3 the two of you, 4-6 a name
 rpage   = rep                   ; 0 or 1
 rdry    = both                  ; 1: your own reading is the dry one. A pair and a name need `both`, but not then
@@ -144,13 +144,13 @@ Leave   sta state
         and #$20
         beq .up
         inx
-        cpx #6
+        cpx #7
         bcc .set
         ldx #0
         beq .set
 .up     dex
         bpl .set
-        ldx #5
+        ldx #6
 .set    stx rsel
         lda rl
         ora #$1E
@@ -172,7 +172,9 @@ Leave   sta state
         bne .next
         lda #ST_AGAIN
         bne Leave
-.next   lda #SFX_MOVE           ; someone else's turn: the title, and another coin
+.next   dex
+        bne .phone
+        lda #SFX_MOVE           ; someone else's turn: the title, and another coin
         ldx #3
         bne Shut
 .match  lda total               ; your number and date are kept while a friend's are asked for
@@ -185,8 +187,10 @@ Leave   sta state
         bcs .k
         lda #ST_PAIR
         jmp Leave
+.phone  lda #6                  ; to qr.inc
+        bne .far
 .name   lda #4                  ; to name.inc
-        sta room
+.far    sta room
         lda #$FF
         sta rmode
         lda #SFX_COIN
@@ -827,7 +831,7 @@ RpLine  ldx #0
         lda tptr+1
         adc #>RWords
         sta tptr+1
-        lda #SL_WORDS
+        lda #SL_RWORDS
         sta dslice
         lda #12
         sta tlen
@@ -857,7 +861,7 @@ RpLine  ldx #0
         beq .first
         cpx #74
         bne .none
-        cmp #2
+        cmp #3
         beq .none
         ldy #79-77              ; the bottom row of a down arrow
         ldx #0

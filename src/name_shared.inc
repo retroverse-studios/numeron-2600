@@ -22,7 +22,12 @@ NA_NUMS = 24                    ; the numbers of the name, the heart and the fac
                                 ; the name's in the Chaldean system and in the Kabbalistic
 NA_PILE = 32                    ; how high each pile is, nine of them
 NA_KEEP = 41                    ; how many letters there were before the last key was pressed, to come back to
-NA_MINE = 42                    ; not a name's: your day, month, year and eday, while a friend's are in use
+; Not a name's:
+NA_PAL  = 42                    ; 1: you have been matched with a friend. It must follow NA_KEEP: EnterDate clears both
+NA_MINE = 43                    ; your day, month, year and eday, while a friend's are in use
+NA_THEIRS = 47                  ; and the friend's, for qr.inc
+; And one more of the name's:
+NA_DONE = 51                    ; how many letters, once it has been added up. 0 while the keyboard is up
 
 nmode   = step                  ; $FF just arrived, 0 the keyboard, 1 the letters, 2 the sum, 3 the answer, 4 the systems
 nst     = w                     ; what happens next, once all is still: NStage. $FF: nothing

@@ -1,6 +1,6 @@
 # NUMERON: the manual
 
-A numerology toy for the Atari 2600, for one person or a roomful. Drop a coin, enter a birth date, and a tin fortune teller adds you up. This manual is for version 1.0.
+A numerology toy for the Atari 2600, for one person or a roomful. Drop a coin, enter a birth date, and a tin fortune teller adds you up. This manual is for version 1.1.
 
 The sums are real and you can check them on paper. The meanings come from an old tradition, and nothing here predicts anything. It is a game. Please do not choose a house, a doctor or a spouse with it.
 
@@ -51,6 +51,7 @@ Press fire on the answer for the menu. Up and down choose, and fire takes the ch
 | MATCH WITH A FRIEND | Compares you with somebody else |
 | SEE THE SUMS AGAIN | Plays the reveal again |
 | SOMEONE ELSE'S TURN | Back to the title, for the next coin |
+| SEND TO MY PHONE | Draws a QR code that opens your report |
 
 ### Your fortune
 
@@ -116,6 +117,18 @@ It is not a score. Every pair of numbers has a page of its own, and so has the n
 
 BACK TO ME, or holding fire for a second, returns to your own menu with your own number.
 
+## Send it to your phone
+
+<div class="pair">
+<img src="site/img/code.png" alt="A QR code in dark blue blocks, filling the television screen">
+</div>
+
+Choose SEND TO MY PHONE, the last choice in your menu. Up from the first choice is the quick way to it. The console works out a QR code, which takes about a second, and draws it. Point a phone's camera at the screen and open the link. Your whole report is there as a page: the sums, and all three cards in both voices. If you were matched with a friend, that is in it. If you added up a name, that is too. Fire goes back to the menu.
+
+On the page you can give the report a name and save it, print it, and change its voice. Saved reports are listed there, to open again or delete. Save an archive makes one file of them all, to keep or to load into another browser.
+
+The code holds nothing but the web address, the dates and the name. They come after a # in the link, and a browser does not send that part to the web site. Saved reports stay in the browser on that phone.
+
 ## Everything the controls do
 
 | Control | What it does |
@@ -125,7 +138,7 @@ BACK TO ME, or holding fire for a second, returns to your own menu with your own
 | RESET or SELECT | Back to the date. On the title, they drop the coin |
 | Nothing at all, for two minutes | The fortune teller comes back for the next person |
 
-Nothing is saved. Turn the console off and it forgets you.
+The cartridge saves nothing. Turn the console off and it forgets you.
 
 ## Do it on paper
 
@@ -203,7 +216,7 @@ Coin-operated fortune tellers stood in penny arcades from the early 1900s. A fig
 ## If something seems wrong
 
 - **The picture is there but nothing moves on.** The joystick belongs in the left port.
-- **It will not run in an emulator or on a flash cartridge.** NUMERON is a 32K cartridge of the type called 3E. If the type is not found by itself, choose 3E. In Stella: `stella -bs 3E numeron.bin`.
+- **It will not run in an emulator or on a flash cartridge.** NUMERON is a 64K cartridge of the type called 3E. If the type is not found by itself, choose 3E. In Stella: `stella -bs 3E numeron.bin`.
 - **In Stella,** the arrow keys are the stick, Space is fire, F2 is RESET and F1 is SELECT. On a Mac laptop hold Fn as well.
 - **It says you clash with somebody you love.** You are holding a cartridge. Go and make them a cup of tea.
 
@@ -211,7 +224,7 @@ Coin-operated fortune tellers stood in penny arcades from the early 1900s. A fig
 
 NUMERON is made by RetroVerse Studios with the help of generative AI models, under the direction of Michael Borck. The models wrote the program, its tests, the fortunes and this manual, and painted the picture on the box. Michael had the idea, chose the fairground fortune machine, its title screen and what the cartridge does, and decides what comes next. [How AI was used](AI-USE.md) has the full account.
 
-Michael checks the work by playing it, and does not review the code line by line. Automated checks do that job: they work the joystick through every number, every pair and every page.
+Michael checks the work by playing it, and does not review the code line by line. Automated checks do that job: they work the joystick through every number, every pair and every page, and compare the code for a phone square by square.
 
 Numerology belongs to the many people who have written about it. The methods behind the picture were worked out by the programmers of the Atari 2600 scene over many years.
 

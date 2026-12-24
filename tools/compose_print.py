@@ -125,7 +125,7 @@ def box_front():
     top, bottom = ry + 105, H - 190
     img.paste(window(W - 2 * pad, bottom - top), (pad, top))
     d.rectangle([pad, top, W - pad, bottom], outline=PAPER, width=4)
-    foot(d, (("VIDEO GAME CARTRIDGE  ·  32K", PAPER),
+    foot(d, (("VIDEO GAME CARTRIDGE  ·  64K", PAPER),
              ("FOR THE ATARI 2600  ·  NOT MADE OR ENDORSED BY ATARI", DIM)))
     return img
 

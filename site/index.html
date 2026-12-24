@@ -11,6 +11,7 @@
 <meta property="og:url" content="https://numeron-2600.retroverse.studio/">
 <meta property="og:image" content="https://numeron-2600.retroverse.studio/assets/card.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<script>if (/^#\d{8}(\d{8})?[A-Z+-]*$/.test(location.hash)) location.replace("report.html" + location.hash);</script>
 <link rel="canonical" href="https://numeron-2600.retroverse.studio/">
 <meta name="theme-color" content="#0d1130">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
@@ -27,6 +28,7 @@
   <a class="brand" href="./">NUMERON</a>
   <nav>
     <a href="#play">Play</a>
+    <a href="report.html">Reports</a>
     <a href="manual.html">Manual</a>
     <a href="#print">Box</a>
     <a href="ai-use.html">How made</a>
@@ -52,7 +54,7 @@
 <div class="wrap">
 <section id="play">
   <h2>Drop a coin</h2>
-  <p class="sub">Version 1.0, running in a 2600 emulator in your browser. The coin is free, and nothing you enter leaves the page.</p>
+  <p class="sub">Version 1.1, running in a 2600 emulator in your browser. The coin is free, and nothing you enter leaves the page.</p>
   <div class="player">
     <div>
       <div class="screen" id="screen" tabindex="0" aria-label="The cartridge's screen. Click it, then use the arrow keys and Space.">
@@ -82,7 +84,7 @@
         <button class="btn" id="reset" type="button" disabled>RESET</button>
         <button class="btn" id="sound" type="button">Sound on</button>
       </div>
-      <p class="small">The ROM is a 32K cartridge of type 3E. It plays in Stella, where F2 is RESET.</p>
+      <p class="small">The ROM is a 64K cartridge of type 3E. It plays in Stella, where F2 is RESET. <a href="https://github.com/retroverse-studios/numeron-2600/raw/main/downloads/numeron-1.0-32k.bin">Version 1.0</a> is 32K, and is the same without the code for a phone.</p>
     </div>
   </div>
 </section>
@@ -96,6 +98,17 @@
     <figure><img src="img/piles.png" width="640" height="424" loading="lazy" alt="Letters of a name falling onto piles numbered 1 to 9"><figcaption><b>Your name</b>Each letter lands on a pile and plays its note, so every name has a tune.</figcaption></figure>
     <figure><img src="img/systems.png" width="640" height="424" loading="lazy" alt="ADA LOVELACE in five systems: four say 9 and the Chaldean says 3"><figcaption><b>Five old systems</b>One name, added up five ways. They do not always agree.</figcaption></figure>
     <figure><img src="img/match.png" width="640" height="424" loading="lazy" alt="Three waves: you in gold, a friend in blue, and the two together in green"><figcaption><b>You and a friend</b>Two waves and the one they make together. There is no score.</figcaption></figure>
+  </div>
+</section>
+
+<section id="phone">
+  <h2>Take it with you</h2>
+  <div class="phone">
+    <img src="img/code.png" width="640" height="424" loading="lazy" alt="A QR code in dark blue blocks, filling the cartridge's screen">
+    <div>
+      <p>Choose SEND TO MY PHONE from the menu. The console works out a QR code and draws it. Point a phone at the screen and the whole report opens as a page: your number, your friend's if you were matched, and your name if you gave it.</p>
+      <p>Save it there, print it, and keep a shelf of them. The reports stay in your own browser. <a href="report.html">Your reports</a></p>
+    </div>
   </div>
 </section>
 

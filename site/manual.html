@@ -20,6 +20,7 @@
   <a class="brand" href="./">NUMERON</a>
   <nav>
     <a href="./#play">Play</a>
+    <a href="report.html">Reports</a>
     <a href="manual.html">Manual</a>
     <a href="./#print">Box</a>
     <a href="ai-use.html">How made</a>
@@ -33,9 +34,9 @@
 </div></header>
 
 <main class="wrap doc-wrap has-toc">
-  <nav class="toc" aria-label="Contents"><ol><li class="l2"><a href="#drop-a-coin">Drop a coin</a></li><li class="l2"><a href="#watch-the-sums">Watch the sums</a></li><li class="l2"><a href="#what-next">What next?</a></li><li class="l2"><a href="#the-numbers-in-your-name">The numbers in your name</a></li><li class="l2"><a href="#you-and-a-friend">You and a friend</a></li><li class="l2"><a href="#everything-the-controls-do">Everything the controls do</a></li><li class="l2"><a href="#do-it-on-paper">Do it on paper</a></li><li class="l2"><a href="#the-numbers-and-their-company">The numbers and their company</a></li><li class="l2"><a href="#a-short-history-of-adding-people-up">A short history of adding people up</a></li><li class="l2"><a href="#if-something-seems-wrong">If something seems wrong</a></li><li class="l2"><a href="#about-this-cartridge">About this cartridge</a></li></ol></nav>
+  <nav class="toc" aria-label="Contents"><ol><li class="l2"><a href="#drop-a-coin">Drop a coin</a></li><li class="l2"><a href="#watch-the-sums">Watch the sums</a></li><li class="l2"><a href="#what-next">What next?</a></li><li class="l2"><a href="#the-numbers-in-your-name">The numbers in your name</a></li><li class="l2"><a href="#you-and-a-friend">You and a friend</a></li><li class="l2"><a href="#send-it-to-your-phone">Send it to your phone</a></li><li class="l2"><a href="#everything-the-controls-do">Everything the controls do</a></li><li class="l2"><a href="#do-it-on-paper">Do it on paper</a></li><li class="l2"><a href="#the-numbers-and-their-company">The numbers and their company</a></li><li class="l2"><a href="#a-short-history-of-adding-people-up">A short history of adding people up</a></li><li class="l2"><a href="#if-something-seems-wrong">If something seems wrong</a></li><li class="l2"><a href="#about-this-cartridge">About this cartridge</a></li></ol></nav>
   <article class="doc">
-<p>A numerology toy for the Atari 2600, for one person or a roomful. Drop a coin, enter a birth date, and a tin fortune teller adds you up. This manual is for version 1.0.</p>
+<p>A numerology toy for the Atari 2600, for one person or a roomful. Drop a coin, enter a birth date, and a tin fortune teller adds you up. This manual is for version 1.1.</p>
 <p>The sums are real and you can check them on paper. The meanings come from an old tradition, and nothing here predicts anything. It is a game. Please do not choose a house, a doctor or a spouse with it.</p>
 <h2 id="drop-a-coin">Drop a coin</h2>
 <div class="pair">
@@ -114,6 +115,10 @@
 <tr>
 <td>SOMEONE ELSE'S TURN</td>
 <td>Back to the title, for the next coin</td>
+</tr>
+<tr>
+<td>SEND TO MY PHONE</td>
+<td>Draws a QR code that opens your report</td>
 </tr>
 </tbody>
 </table>
@@ -229,6 +234,14 @@
 </table>
 <p>It is not a score. Every pair of numbers has a page of its own, and so has the number the two of you make.</p>
 <p>BACK TO ME, or holding fire for a second, returns to your own menu with your own number.</p>
+<h2 id="send-it-to-your-phone">Send it to your phone</h2>
+<div class="pair">
+<img src="img/code.png" alt="A QR code in dark blue blocks, filling the television screen">
+</div>
+
+<p>Choose SEND TO MY PHONE, the last choice in your menu. Up from the first choice is the quick way to it. The console works out a QR code, which takes about a second, and draws it. Point a phone's camera at the screen and open the link. Your whole report is there as a page: the sums, and all three cards in both voices. If you were matched with a friend, that is in it. If you added up a name, that is too. Fire goes back to the menu.</p>
+<p>On the page you can give the report a name and save it, print it, and change its voice. Saved reports are listed there, to open again or delete. Save an archive makes one file of them all, to keep or to load into another browser.</p>
+<p>The code holds nothing but the web address, the dates and the name. They come after a # in the link, and a browser does not send that part to the web site. Saved reports stay in the browser on that phone.</p>
 <h2 id="everything-the-controls-do">Everything the controls do</h2>
 <table>
 <thead>
@@ -256,7 +269,7 @@
 </tr>
 </tbody>
 </table>
-<p>Nothing is saved. Turn the console off and it forgets you.</p>
+<p>The cartridge saves nothing. Turn the console off and it forgets you.</p>
 <h2 id="do-it-on-paper">Do it on paper</h2>
 <p><strong>A birth date.</strong> Take 14 July 1987.</p>
 <ol type="1">
@@ -415,13 +428,13 @@
 <h2 id="if-something-seems-wrong">If something seems wrong</h2>
 <ul>
 <li><strong>The picture is there but nothing moves on.</strong> The joystick belongs in the left port.</li>
-<li><strong>It will not run in an emulator or on a flash cartridge.</strong> NUMERON is a 32K cartridge of the type called 3E. If the type is not found by itself, choose 3E. In Stella: <code>stella -bs 3E numeron.bin</code>.</li>
+<li><strong>It will not run in an emulator or on a flash cartridge.</strong> NUMERON is a 64K cartridge of the type called 3E. If the type is not found by itself, choose 3E. In Stella: <code>stella -bs 3E numeron.bin</code>.</li>
 <li><strong>In Stella,</strong> the arrow keys are the stick, Space is fire, F2 is RESET and F1 is SELECT. On a Mac laptop hold Fn as well.</li>
 <li><strong>It says you clash with somebody you love.</strong> You are holding a cartridge. Go and make them a cup of tea.</li>
 </ul>
 <h2 id="about-this-cartridge">About this cartridge</h2>
 <p>NUMERON is made by RetroVerse Studios with the help of generative AI models, under the direction of Michael Borck. The models wrote the program, its tests, the fortunes and this manual, and painted the picture on the box. Michael had the idea, chose the fairground fortune machine, its title screen and what the cartridge does, and decides what comes next. <a href="ai-use.html">How AI was used</a> has the full account.</p>
-<p>Michael checks the work by playing it, and does not review the code line by line. Automated checks do that job: they work the joystick through every number, every pair and every page.</p>
+<p>Michael checks the work by playing it, and does not review the code line by line. Automated checks do that job: they work the joystick through every number, every pair and every page, and compare the code for a phone square by square.</p>
 <p>Numerology belongs to the many people who have written about it. The methods behind the picture were worked out by the programmers of the Atari 2600 scene over many years.</p>
 <p>It is a small relative of the <a href="https://numeron.retroverse.studio/">NUMERON app</a>. More of our 2600 work is at <a href="https://2600.retroverse.studio/">2600.retroverse.studio</a> and <a href="https://worlds.retroverse.studio/">worlds.retroverse.studio</a>, and the book <a href="https://michael-borck.github.io/design-the-game-direct-ai/"><em>Design the Game, Direct the AI</em></a> says how we work.</p>
 <p>Mistakes may remain. If you find one, please <a href="https://github.com/retroverse-studios/numeron-2600/issues">open an issue</a> or send a pull request.</p>

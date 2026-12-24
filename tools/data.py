@@ -20,7 +20,7 @@ from fortune import CARDS, NUMBERS, pack, pages, wrap  # noqa: E402
 from names import name_pages  # noqa: E402
 from model import CHALDEAN  # noqa: E402
 from pairs import PAIRS, TOGETHER, TOGETHER_NUMBERS  # noqa: E402
-import title  # noqa: E402
+import qr, title  # noqa: E402, E401
 
 H = 36
 S = 4                                   # samples a dot when drawing the giant digits
@@ -109,7 +109,7 @@ WORDS = [
 # The menu's and the reading's, all centred.
 RWORDS = [("NONE", ""), ("CHOOSE", "WHAT NEXT?"),
           ("MENU1", "TELL MY FORTUNE"), ("MENU2", "TELL ME STRAIGHT"), ("MENU3", "NUMBERS IN MY NAME"),
-          ("MENU4", "MATCH WITH A FRIEND"), ("MENU5", "SEE THE SUMS AGAIN"), ("MENU6", "SOMEONE ELSE'S TURN"),
+          ("MENU4", "MATCH WITH A FRIEND"), ("MENU5", "SEE THE SUMS AGAIN"), ("MENU6", "SOMEONE ELSE'S TURN"), ("MENU7", "SEND TO MY PHONE"),
           ("PAIR", "THE TWO OF YOU"), ("MADD", "YOU AND YOUR FRIEND"),
           ("MTOP1", "BEHOLD! THE NUMBER FOR"), ("MTOP2", "GOLD YOU, BLUE FRIEND"), ("HOW", "UP, DOWN, THEN FIRE"),
           ("SAME", "TWO OF A KIND!"), ("CLASH", "THESE NUMBERS CLASH"), ("NEITHER", "NO CLASH HERE"),
@@ -345,6 +345,7 @@ def main(out):
     title_pic(out)
     match(out)
     name_tables(out)
+    qr.tables(out)
     with open(os.path.join(out, "pics.inc"), "w") as f:
         f.write("; made by tools/data.py. Do not edit.\nGiant\n")
         for d in range(10):
@@ -360,7 +361,8 @@ def main(out):
         f.write("Words\n")
         for _, text, left in WORDS:
             bytes_(f, [ord(c) for c in line(text, left)])
-        f.write("RWords\n")
+    with open(os.path.join(out, "rwords.inc"), "w") as f:
+        f.write("; made by tools/data.py. Do not edit.\nRWords\n")
         for _, text in RWORDS:
             bytes_(f, [ord(c) for c in line(text, 0)])
     with open(os.path.join(out, "tables.inc"), "w") as f:

@@ -232,7 +232,10 @@ NWin    lda #SFX_WIN
         jsr Play1
         lda #24
         sta flash
-NAnswer ldy #NA_NUMS
+NAnswer lda nlen
+        ldy #NA_DONE
+        jsr NamePoke
+        ldy #NA_NUMS
         jsr NamePeek
         jsr SetN
         lda #12                 ; a short name starts this far before its first letter

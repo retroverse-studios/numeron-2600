@@ -53,6 +53,8 @@ EnterDate
         lda #0
         ldy #NA_KEEP
         jsr NamePoke
+        iny                     ; NA_PAL: and the friend
+        jsr NamePoke
 EnterPair
         lda #0
         sta state

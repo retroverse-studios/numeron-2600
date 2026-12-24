@@ -6,11 +6,12 @@
 ; pictures and words, made by tools/data.py, the
 ; title screen is room 2, in slice 4, two people compared are room 3, in
 ; slice 5, and the words of every fortune start at slice 6. The numbers in a
-; name are rooms 4 and 5, in slices 11 and 12.
+; name are rooms 4 and 5, in slices 11 and 12. The QR code is room 6, in slices
+; 15 and 16.
 
         processor 6502
 
-SLICES          = 16            ; 32K. Each slice is 2K; the last is the kit's fixed slice
+SLICES          = 32            ; 64K. Each slice is 2K; the last is the kit's fixed slice
 SL_MENU         = 0             ; room 0: the date, the sums and the answer
 SL_PICS         = 1
 SL_WORDS        = 2
@@ -21,6 +22,10 @@ SL_NAME         = 11            ; room 4: the numbers in a name,
 SL_NAME2        = 12            ; and room 5
 SL_FORTUNE      = 6             ; and the reading's words, from here to slice 10,
 SL_MORE         = 13            ; and in 13 and 14
+SL_QR           = 15            ; room 6: the QR code,
+SL_QRPATH       = 16            ; and where its bits go
+SL_RWORDS       = 17            ; the menus' and the reading's lines, and the kit's table of rooms
+ROOMTAB_SLICE   = SL_RWORDS
 
 KIT_SCANLINES   = 1             ; a picture that does not flicker
 KIT_NO_MULTIPLY = 1
@@ -87,6 +92,20 @@ ZPEND
         ECHO "slice 12, its sum:", [$F800 - *]d, "bytes free"
 
         include "fortune_more.inc"
+
+        include "qr.inc"
+        ECHO "slice 15, the QR code:", [$F800 - *]d, "bytes free"
+
+        org SL_QRPATH * $800
+        rorg $F000
+        include "qr_path.inc"
+        ECHO "slice 16, its squares:", [$F800 - *]d, "bytes free"
+
+        org SL_RWORDS * $800
+        rorg $F000
+        include "rwords.inc"
+        include "cart_rooms.inc"
+        ECHO "slice 17, more words:", [$F800 - *]d, "bytes free"
 
         SUBROUTINE              ; the kit's local labels start afresh
         include "kit_fixed.inc"

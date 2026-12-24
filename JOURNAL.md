@@ -114,3 +114,15 @@ The model proposed nine coloured bands for NUMERON and twelve for ASTRON, one fo
 ## 2026-12-23, the trailer
 
 Made with Trailerwright from the cartridge itself. It tells the fortune of 14 July 1987, spells ADA, and matches with a friend. The paintings, music and voice were made with generative AI models. It sits above the box painting on the page.
+
+## 2026-12-24, a code for a phone
+
+While ASTRON was being made, Michael asked whether a report could be got out of a cartridge. A QR code was one answer: "QR code is perfect solution, let's add that to both." It opens the Atari cartridge's own site, where the page does the cartridge's sums again and keeps a shelf of saved reports. ASTRON had it first; [its journal](https://astron-2600.retroverse.studio/journal.html) has how it began.
+
+**Version 1.1.** SEND TO MY PHONE is the seventh choice in the menu.
+
+- The code here is one size larger than ASTRON's, 33 squares across, because it carries a name of up to 24 letters as well as two dates.
+- It would not fit. The cartridge had about 1K left for words and two bytes free in the part that is always in view. It is 64K now, and version 1.0 stays as a 32K download.
+- Every square was right on the first run. The timing took longer: one frame in some hundreds was a line too long. The tests now time each piece of the work, and the slowest was cut in two. ASTRON had the same slip and was corrected the same day.
+- One test expected only your own date after backing out of a match. The match had already been made by then, so the friend belonged in the code. The test was wrong.
+- To be tried with a phone: a television, and a console.
