@@ -4,7 +4,7 @@ A numerology toy for the **Atari 2600**. Enter a birth date and a name, watch th
 
 **Play it in your browser at [numeron-2600.retroverse.studio](https://numeron-2600.retroverse.studio/).** The [manual](MANUAL.md) has the controls, the sums on paper and a short history of numerology.
 
-The sums are real. The meaning belongs to the tradition, and nothing here predicts anything.
+The sums are real. The meaning belongs to the tradition, and there is no scientific evidence that numerology works. It is for fun, and nothing here predicts anything.
 
 **Status, 2026-12-24:** version 1.1. A tin fortune teller takes your coin. The cartridge asks for a birth date, adds the digits up on screen, gives the Life Path number, and tells your fortune: three cards of two pages for each number, in two voices. It can match you with a friend. It can also add up your name, letter by letter, tell a fortune from that, and compare five old systems. Then it can send the whole report to a phone with a QR code.
 
