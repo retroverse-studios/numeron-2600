@@ -40,7 +40,7 @@ input:focus-visible, .btn:focus-visible, a:focus-visible { outline:3px solid var
 @media (max-width:800px) { .r-head, .parts { grid-template-columns:minmax(0,1fr); } .r-head { gap:1.2rem; } #digit { max-height:13rem; } #systems { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 .full { margin:1.6rem 0 .5rem; }
 @media print {
-  .notice, .full, .full + .small, .keep, .voices, #shelf, #make, #app { display:none; }
+  .notice, .full, .full + .small, #private, .keep, .voices, #shelf, #make, #app { display:none; }
   #report { color:var(--ink); }
   .r-head { grid-template-columns:75mm minmax(0,1fr); }
   #waves { border:0; background:none; }

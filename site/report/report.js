@@ -78,6 +78,8 @@ function draw() {
   dots($("digit"), big[0].length, 36, (x, y) => big[y][x] && NINE[Math.floor(y / 4)]);
   $("digit").setAttribute("aria-label", `The number ${a.number}`);
   $("sums").replaceChildren(...sums(a.chains));
+  $("sharing").hidden = $("copying").hidden = false;
+  $("copied").textContent = "";
   $("big").href = "https://numeron.retroverse.studio/app/" + hash(r);
   $("asks").textContent = "It opens the NUMERON app, and takes " + (b ? "both birthdays with it. It will ask for the two names." : r.who ? "the birthday and the name with it." : "the birthday with it. It will ask for your name.");
   $("parts").replaceChildren(...cards(a.number, voice).map(part));
@@ -195,3 +197,10 @@ addEventListener("hashchange", fromLink);
 addEventListener("popstate", fromLink);
 fromLink();
 stock();
+
+$("copy").addEventListener("click", () => {
+  const link = location.origin + location.pathname + new URL($("big").href).hash;
+  const say = (t) => { $("copied").textContent = t; };
+  if (!navigator.clipboard) return say("Copy the address at the top of the browser.");
+  navigator.clipboard.writeText(link).then(() => say("Copied."), () => say("Copy the address at the top of the browser."));
+});

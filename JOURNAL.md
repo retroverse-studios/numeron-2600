@@ -136,3 +136,5 @@ While ASTRON was being made, Michael asked whether a report could be got out of 
 Michael tried the QR code and it worked. He asked for a quiet link from the report page to the NUMERON app, which does much more, and one from the app's page back to this cartridge. Both are at the bottom of their pages.
 
 **On to the big one (2026-12-26).** Michael wanted people to be able to stay with the Atari reading or take the same one to the full version. The reading page has a button for it now, See the full reading, and nothing has to be typed twice. The app opens the whole profile if there is a name, and asks for one if there is not.
+
+**Privacy first (2026-12-27).** Michael asked for this to be said clearly: private, and share it if you want to. The reading page, the front page and the manual now say that no server gets the reading, and why. The reading page has a button to copy the link.
