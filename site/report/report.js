@@ -78,6 +78,8 @@ function draw() {
   dots($("digit"), big[0].length, 36, (x, y) => big[y][x] && NINE[Math.floor(y / 4)]);
   $("digit").setAttribute("aria-label", `The number ${a.number}`);
   $("sums").replaceChildren(...sums(a.chains));
+  $("big").href = "https://numeron.retroverse.studio/app/" + hash(r);
+  $("asks").textContent = "It opens the NUMERON app, and takes " + (b ? "both birthdays with it. It will ask for the two names." : r.who ? "the birthday and the name with it." : "the birthday with it. It will ask for your name.");
   $("parts").replaceChildren(...cards(a.number, voice).map(part));
   document.querySelectorAll("[data-voice]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.voice === voice)));
   $("friend").hidden = !b;
