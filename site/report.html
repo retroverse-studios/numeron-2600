@@ -7,9 +7,7 @@
 <meta name="description" content="The full report from the NUMERON cartridge: your Life Path number, a friend's, and the numbers in your name. Save it, print it, or keep a shelf of them in your browser.">
 <meta name="theme-color" content="#0d1130">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="report/report.css">
 <script type="module" src="report/report.js"></script>
@@ -76,8 +74,8 @@
 
 <section id="private">
   <h2>Private, unless you share it</h2>
-  <p>No server gets your birthday or your name. The dates and the name are in the part of the link after the #, and a browser keeps that part to itself. The full reading opens the same way.</p>
-  <p id="sharing" hidden>If you want to share it, send somebody the link. Whoever has it can see the dates and the name in it.</p>
+  <p>No server gets your birthday or your name. The dates and the name are in the part of the link after the #, and a browser keeps that part to itself. They are scrambled too, so nobody reads them at a glance, and this page takes them out of the address bar. The full reading opens the same way.</p>
+  <p id="sharing" hidden>If you want to share it, send somebody the link. Scrambling is not a lock: whoever has the link can open it and see the dates and the name.</p>
   <p id="copying" hidden><button class="btn" type="button" id="copy">Copy the link</button> <span id="copied" role="status"></span></p>
 </section>
 
@@ -102,7 +100,7 @@
     <label>Your name, if you like <input id="called" maxlength="24" autocomplete="off"></label>
     <button class="btn go">Add me up</button>
   </form>
-  <p class="small">This page does the same sums as the cartridge, and uses the same words. The dates and the name are in the part of the link after the #, which a browser does not send to the web site.</p>
+  <p class="small">This page does the same sums as the cartridge, and uses the same words. The dates and the name are scrambled in the part of the link after the #, which a browser does not send to the web site.</p>
 </section>
 
 <p id="app" class="small">Want more numbers? The <a href="https://numeron.retroverse.studio/">NUMERON app</a> has a full profile, five systems side by side, and a report to print. It is free, in a browser or on a computer.</p>

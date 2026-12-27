@@ -6,7 +6,7 @@ A numerology toy for the **Atari 2600**. Enter a birth date and a name, watch th
 
 The sums are real. The meaning belongs to the tradition, and there is no scientific evidence that numerology works. It is for fun, and nothing here predicts anything.
 
-**Status, 2026-12-24:** version 1.1. A tin fortune teller takes your coin. The cartridge asks for a birth date, adds the digits up on screen, gives the Life Path number, and tells your fortune: three cards of two pages for each number, in two voices. It can match you with a friend. It can also add up your name, letter by letter, tell a fortune from that, and compare five old systems. Then it can send the whole report to a phone with a QR code.
+**Status, 2026-12-27:** version 1.2. A tin fortune teller takes your coin. The cartridge asks for a birth date, adds the digits up on screen, gives the Life Path number, and tells your fortune: three cards of two pages for each number, in two voices. It can match you with a friend. It can also add up your name, letter by letter, tell a fortune from that, and compare five old systems. Then it can send the whole report to a phone with a QR code.
 
 ## Play it
 
@@ -19,7 +19,7 @@ The sums are real. The meaning belongs to the tradition, and there is no scienti
 - **A name.** The stick moves over the letters, held to go faster, and fire takes one. DEL rubs out, GAP leaves a space and END adds the name up. Up to 24 letters. Each letter drops on the pile for its number and plays that number's note. The answer shows the name, and a long one moves along the line. Then a menu: what the name, its vowels and its consonants say, five old systems side by side, another name, or go back. Fire held for a second goes back to your menu, and keeps the name.
 - **A friend.** Enter their date. The two Life Paths are added up, and each becomes a wave, with a third for the two together. It is not a score. Then a fortune for the pair, another friend, or back to you: your own number and date are kept. Fire held for a second goes back to your menu from anywhere in the match.
 - **The fortune.** TELL MY FORTUNE is the fairground machine's; TELL ME STRAIGHT is the same number from someone drier. Down and up turn the pages and run on from card to card. Left and right change the card: LIGHT, TRUTH or SHADOW. Fire goes back to the menu, and fire held for a second goes back to the date.
-- **Send to my phone.** The console draws a QR code. It opens [the report page](https://numeron-2600.retroverse.studio/report.html), which works out the same report from the date, the friend's date and the name in the link. Reports can be named, saved, printed, deleted and archived there, and are kept only in that browser.
+- **Send to my phone.** The console draws a QR code. It opens [the report page](https://numeron-2600.retroverse.studio/report.html), which works out the same report from the date, the friend's date and the name in the link. They are scrambled there, so nobody reads them at a glance; whoever has the link can open it. Reports can be named, saved, printed, deleted and archived there, and are kept only in that browser.
 
 ## Build
 

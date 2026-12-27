@@ -4,8 +4,8 @@
 
 Two versions of the standard: 3 (29 by 29) for ASTRON and 4 (33 by 33) for
 NUMERON, both with correction level M and one mask, always the same. The link is
-in pieces: the site in capitals, which pack small, then #, the dates, and the
-name. What is after a # is never sent to the web server.
+in pieces: the site in capitals, which pack small, then #, and then the dates
+and the name, scrambled together. What is after a # is never sent to the web server.
 
 The console keeps the finished code of an empty message, and turns over one
 square for each 1 in the data. PATH says which square each bit belongs to, in
@@ -78,6 +78,35 @@ def data(bits, size):
     bits += "0" * (-len(bits) % 8)
     out = [int(bits[i:i + 8], 2) for i in range(0, len(bits), 8)]
     return out + [(0xEC, 0x11)[i % 2] for i in range(size - len(out))]
+
+
+# ------------------------------------------------------------------ the scrambling
+def scramble(plain, key, n):
+    """Three symbols picked by chance, and then each one with the scrambled one
+    before it and the one three before added, in arithmetic that goes round at n.
+    The way back is public, so this keeps a link from being read at a glance. It
+    is not a lock: whoever has the link can open it."""
+    out = [k % n for k in key]
+    for v in plain:
+        out.append((v + out[-1] + out[-3]) % n)
+    return out
+
+
+def unscramble(c, n):
+    return [(c[i] - c[i - 1] - c[i - 3]) % n for i in range(3, len(c))]
+
+
+def bits_of(version, strips):
+    """The message's bits, from the six strips of a finished code."""
+    _, _, blocks, ec = SIZES[version]
+    n, p, out = SIZES[version][0], path(version), []
+    for b, size in enumerate(blocks):
+        at = sum(blocks[:b]) + b * ec
+        for spots in p[at:at + size]:
+            for r, c in spots:
+                k, bit = strip(version, c)
+                out.append(str(int(bool(strips[k * n + n - 1 - r] & bit) ^ ((r + c) % 2 == 0))))
+    return "".join(out)
 
 
 # ------------------------------------------------------------------ the squares
@@ -219,15 +248,42 @@ def tables(out):
     write(out, VERSION, FIXED, len(FIXED) // 8, sum(SIZES[VERSION][2]) - len(FIXED) // 8)
 
 
-def link(dates, name=""):
-    """dates: YYYYMMDD, once or twice. A space in the name goes as a +."""
-    return SITE + "#" + dates + name.replace(" ", "+")
+LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ- "
 
 
-def numeron(dates, name=""):
-    return code(VERSION, FIXED + digits(dates) + (alnum(name.replace(" ", "+")) if name else ""))
+def message(dates, name="", key=(0, 0, 0)):
+    """dates: YYYYMMDD, once or twice. First 0 or 1, for one date or two, then their
+    digits, then the letters, 0 to 27: each goes as one of 0 to 9 and A to Z."""
+    plain = [len(dates) // 8 - 1] + [int(c) for c in dates] + [LETTERS.index(c) for c in name]
+    return "".join(ALNUM[v] for v in scramble(plain, key, 36))
+
+
+def unpack(text):
+    v = unscramble([ALNUM.index(c) for c in text], 36)
+    end = 9 + 8 * v[0]
+    return "".join(str(d) for d in v[1:end]), "".join(LETTERS[c] for c in v[end:])
+
+
+def read(strips):
+    """What a finished code says after the #."""
+    b = bits_of(VERSION, strips)
+    assert b.startswith(FIXED + "0010"), "not this site's"
+    at, out = len(FIXED) + 13, ""
+    left = int(b[at - 9:at], 2)
+    while left > 1:
+        out, at, left = out + ALNUM[int(b[at:at + 11], 2) // 45] + ALNUM[int(b[at:at + 11], 2) % 45], at + 11, left - 2
+    return out + (ALNUM[int(b[at:at + 6], 2)] if left else "")
+
+
+def link(dates, name="", key=(0, 0, 0)):
+    return SITE + "#" + message(dates, name, key)
+
+
+def numeron(text):
+    """The code that says this after the #."""
+    return code(VERSION, FIXED + alnum(text))
 
 
 if __name__ == "__main__":
-    for row in numeron(*sys.argv[1:3]):
+    for row in numeron(message(*sys.argv[1:3], key=os.urandom(3))):
         print("".join("##" if v else "  " for v in row))

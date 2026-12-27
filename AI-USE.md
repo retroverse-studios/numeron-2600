@@ -4,7 +4,7 @@ Some people in the Atari 2600 scene would rather not play or support work made w
 
 ## Where the project is
 
-Version 1.1, made on 2026-12-24: the title screen, the date, the sums, the Life Path number, a menu, the fortunes in two voices, two people compared, the numbers in a name, and a QR code that opens the report on a phone. There is a manual, a box, cartridge labels and a web page.
+Version 1.2, made on 2026-12-27: the title screen, the date, the sums, the Life Path number, a menu, the fortunes in two voices, two people compared, the numbers in a name, and a QR code that opens the report on a phone. There is a manual, a box, cartridge labels and a web page.
 
 ## What generative AI models did
 
@@ -41,7 +41,7 @@ Numerology itself, which is an old tradition with many authors. The picture's me
 - I will play it in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. I also have an UnoCart and a Wi-Fi cartridge and plan to test on those.
 - I check the work by playing it. I do not review the code line by line; the automated checks below do that job.
 - `make test` drives the cartridge with the joystick in a model of the console's processor. It enters 21 dates, watches the sums to the end, and compares the steps and the giant number on screen with a Python copy of the rules. It reads every page of every fortune off the screen, and compares the title screen dot for dot. It types 20 names with the joystick, which between them read all 38 pages for names, and checks the keyboard, the piles, the sums and the five systems. It matches all 66 pairs of numbers and checks the sum, the waves and both pages of each. It also checks every way back to your own menu and date, that the title returns after two minutes, that pressing buttons at random breaks nothing, and that every frame is 262 lines.
-- `make test` also makes the code for a phone for over 130 dates, friends and names, and checks every square of it. It compares the web page's report with the Python on 2,000 made-up people: the sums, the words, the pairs and the names. It checks saving, deleting and archives too. The codes are compared with those of a separate QR library, and pictures of the screen were read by two programs that read such codes.
+- `make test` also makes the code for a phone for over 130 dates, friends and names, and checks every square of it. It compares the web page's report with the Python on 2,000 made-up people: the sums, the words, the pairs and the names. It checks saving, deleting and archives too. It checks that the console, the Python and the page scramble a link in the same way. The codes are compared with those of a separate QR library, and pictures of the screen were read by two programs that read such codes.
 - `make test-app` compares that Python copy with the NUMERON app's own code for every day from 1900 to 2099, and for about 20,000 made-up names in all five systems.
 
 Mistakes may remain. If you find one, please [open an issue](https://github.com/retroverse-studios/numeron-2600/issues) or send a pull request.

@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse, goodName, lifePath, words, together, nameNumbers } from "../site/report/numbers.js";
+import { pack as makeLink, unpack } from "../site/report/link.js";
 import { put, take, read, merge, pack, MOST } from "../site/report/shelf.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -21,6 +22,22 @@ const say = (good, text) => { ok &&= good; console.log((good ? "  ok    " : "  F
 for (const [k, w] of Object.entries(wrong)) say(!w.length, `${k} for ${cases.length} people ${w.slice(0, 3)}`);
 say(["19870231", "18991231", "21000101", "19000229", "1987071", "abcdefgh", "20001301"].every((t) => !parse(t)) && parse("20000229"), "days that never were are refused");
 say(["", "- -", "ada", "A".repeat(25), "<B>", 5].every((t) => !goodName(t)) && goodName("ADA-MAY L"), "names the cartridge cannot have are refused");
+
+// the links, against tools/qr.py
+const made = JSON.parse(execFileSync("python3", ["-c", `
+import json, random, sys
+sys.path.insert(0, "tools")
+import qr
+r = random.Random(7)
+out = []
+for i in range(400):
+    dates = ["%d%02d%02d" % (r.randrange(1900, 2100), r.randrange(1, 13), r.randrange(1, 29)) for _ in range(1 + i % 2)]
+    who, key = "".join(r.choice(qr.LETTERS) for _ in range(i % 25)), [r.randrange(36) for _ in range(3)]
+    out.append([dates, who, key, qr.message("".join(dates), who, key)])
+print(json.dumps(out))`], { cwd: root }));
+say(made.every(([dates, who, key, text]) => makeLink(dates, who, key) === text && same(unpack(text), { dates, who })), `${made.length} links are scrambled as the cartridge does it, and come back`);
+say(new Set(Array.from({ length: 50 }, () => makeLink(["19870714"], "ADA"))).size > 45, "a link is another one each time");
+say(["", "19870714", "19870714ADA", "MAIN", "main", "A".repeat(45), "00001AIQ0PG", "0002AIQ0PGK0", made[1][3].slice(0, 15), "<B>19870714AAA"].every((t) => !unpack(t)), "what is not a link is refused");
 
 // the shelf, with a stand-in for the browser's storage
 const box = { m: {}, getItem(k) { return this.m[k] ?? null; }, setItem(k, v) { this.m[k] = String(v); } }, valid = (d, r) => d.every(parse) && (!r || !r.who || goodName(r.who));

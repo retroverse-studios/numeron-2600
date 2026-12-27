@@ -1,6 +1,7 @@
 // report.html: what comes after the # becomes the cartridge's report, and reports are kept on a shelf in the browser.
 import { parse, goodName, lifePath, words, together, nameNumbers, giant, wave, CARDS, SYSTEMS } from "./numbers.js";
 import * as shelf from "./shelf.js";
+import { pack, unpack } from "./link.js";
 
 const KEY = "numeron-2600-reports", $ = (id) => document.getElementById(id);
 const MONTHS = "January February March April May June July August September October November December".split(" ");
@@ -13,7 +14,8 @@ const proper = (who) => who.toLowerCase().replace(/(^|[ -])[a-z]/g, (c) => c.toU
 const dates = (r) => r.dates.map((t) => said(parse(t))).join(" and ");
 const label = (r) => r.name || (r.who ? proper(r.who) : "") || dates(r);
 const valid = (list, r) => list.every((t) => typeof t === "string" && parse(t)) && (!r || !r.who || goodName(r.who));
-const hash = (r) => "#" + r.dates.join("") + (r.who || "").replaceAll(" ", "+");
+const hash = (r) => "#" + pack(r.dates, r.who);            // scrambled another way each time
+const same = (a, b) => String(a.dates) === String(b.dates) && (a.who || "") === (b.who || "");
 
 let box = null, shown = null, voice = 0;     // shown: { id, dates, name, who }
 try { box = window.localStorage; } catch { /* a browser may refuse */ }
@@ -130,7 +132,7 @@ function stock() {
       const gone = shelf.take(box, KEY, r.id);
       if (shown && shown.id === r.id) shown.id = null;
       stock();
-      if (gone) tell(`Deleted ${label(r)}.`, "Undo", () => { shelf.back(box, KEY, gone); if (shown && !shown.id && hash(shown) === hash(r)) shown.id = r.id; stock(); });
+      if (gone) tell(`Deleted ${label(r)}.`, "Undo", () => { shelf.back(box, KEY, gone); if (shown && !shown.id && same(shown, r)) shown.id = r.id; stock(); });
     };
     li.append(d, b);
     return li;
@@ -139,21 +141,24 @@ function stock() {
 }
 function open(r) {
   shown = { ...r };
-  history.pushState(null, "", hash(r));
+  history.pushState({ dates: r.dates, ...(r.who ? { who: r.who } : {}) }, "", here());
   $("notice").hidden = true;
   draw();
   scrollTo(0, 0);
   $("title").focus({ preventScroll: true });
 }
-function fromLink() {
-  const m = /^#(\d{8})(\d{8})?([A-Z+-]*)$/.exec(location.hash), who = m ? m[3].replaceAll("+", " ") : "";
+// The address bar does not keep a reading: it is taken out of the link, and the browser
+// remembers it for this page's back button and for loading it again.
+const here = () => location.pathname + location.search;
+function arrive() {
+  const t = location.hash.slice(1), got = unpack(t);
+  if (t && !got && !/^[0-9A-Z]{8,}$/.test(t)) return;           // a place on this page
+  if (got) history.replaceState({ dates: got.dates, ...(goodName(got.who) ? { who: got.who } : {}) }, "", here());
+  const r = got || !t ? history.state : null;
   shown = null;
   $("notice").hidden = true;
-  if (m) {
-    const r = { id: null, dates: [m[1], m[2]].filter(Boolean), name: "", ...(goodName(who) ? { who } : {}) };
-    if (valid(r.dates)) shown = (box && shelf.read(box, KEY).find((s) => s && Array.isArray(s.dates) && valid(s.dates, s) && hash(s) === hash(r))) || r;
-    else tell("The link has a date the cartridge does not know. It goes from 1900 to 2099.");
-  }
+  if (r && Array.isArray(r.dates) && valid(r.dates, r)) shown = (box && shelf.read(box, KEY).find((s) => s && Array.isArray(s.dates) && valid(s.dates, s) && same(s, r))) || { id: null, name: "", ...r };
+  else if (t) tell("That link does not hold a reading. Part of it may be missing.");
   draw();
 }
 
@@ -164,7 +169,7 @@ $("keep").onsubmit = (e) => {
     draw();
     stock();
     tell("Saved on this device.");
-  } catch { tell("This browser will not store anything for this page, so the report cannot be saved. You can still print it, or keep the link."); }
+  } catch { tell("This browser will not store anything for this page, so the report cannot be saved. You can still print it, or copy the link."); }
 };
 $("print").onclick = () => print();
 document.querySelectorAll("[data-voice]").forEach((b) => { b.onclick = () => { voice = +b.dataset.voice; draw(); }; });
@@ -193,14 +198,14 @@ $("file").onchange = async () => {
     tell(`${n.added} added` + (n.had ? `, ${n.had} already here` : "") + (n.bad ? `, ${n.bad} could not be read` : "") + ".");
   } catch { tell("That file is not an archive from this page, or the browser will not store it. Nothing was changed."); }
 };
-addEventListener("hashchange", fromLink);
-addEventListener("popstate", fromLink);
-fromLink();
+addEventListener("hashchange", arrive);
+addEventListener("popstate", arrive);
+arrive();
 stock();
 
 $("copy").addEventListener("click", () => {
   const link = location.origin + location.pathname + new URL($("big").href).hash;
   const say = (t) => { $("copied").textContent = t; };
-  if (!navigator.clipboard) return say("Copy the address at the top of the browser.");
-  navigator.clipboard.writeText(link).then(() => say("Copied."), () => say("Copy the address at the top of the browser."));
+  if (!navigator.clipboard) return say("Copy this: " + link);
+  navigator.clipboard.writeText(link).then(() => say("Copied."), () => say("Copy this: " + link));
 });

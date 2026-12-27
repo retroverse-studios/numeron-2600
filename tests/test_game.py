@@ -265,6 +265,9 @@ def menu_and_reading(g, n, y, m, d):
     return not wrong, f"{n}: the menu and six pages" + "".join("; WRONG: " + w for w in wrong)
 
 
+SAID = []                                       # what each code said after the #
+
+
 def is_code(g, dates, name="", back=True):
     """The code for a phone, once it is there: every square of it. Then fire, to the menu."""
     n = qr.SIZES[qr.VERSION][0]
@@ -273,8 +276,15 @@ def is_code(g, dates, name="", back=True):
             break
         g.frame()
     g.frames(3)
-    want = bytes(qr.picture(qr.VERSION, qr.numeron("".join(f"{y}{m:02d}{d:02d}" for y, m, d in dates), name)))
-    ok = g.z("room") == 6 and bytes(g.m.e3ram[g.sym["RAM_QR"]][:6 * n]) == want
+    plain, drawn = "".join(f"{y}{m:02d}{d:02d}" for y, m, d in dates), bytes(g.m.e3ram[g.sym["RAM_QR"]][:6 * n])
+    ok = g.z("room") == 6
+    try:
+        text = qr.read(drawn)                   # what it says, and then the dates and the name out of that
+        ok = ok and qr.unpack(text) == (plain, name) and drawn == bytes(qr.picture(qr.VERSION, qr.numeron(text)))
+        ok = ok and plain[:8] not in text and not (len(name) > 2 and name in text)
+        SAID.append(text)
+    except (AssertionError, IndexError, ValueError):
+        ok = False
     if back:
         g.press(fire=True)
         g.frames(6)
@@ -300,13 +310,14 @@ def timed(g, names):
 def codes(seed):
     """Dates and names put in the cartridge's hands, and every way out of the code."""
     g, wrong, rnd = Quick(ROM, SYM), [], random.Random(seed)
+    SAID.clear()
     g.start()
     to_answer(g, (1987, 7, 14))
     g.press(fire=True)
     g.frames(20)
     g.press("U")
     g.frames(6)
-    took = timed(g, ("QrCopy", "QrDigits", "QrBits", "QrName", "QrEnd", "QrByte"))
+    took = timed(g, ("QrCopy", "QrDigits", "QrScramble", "QrBits", "QrEnd", "QrByte"))
     keep, alphabet = g.m.e3ram[1], "ABCDEFGHIJKLMNOPQRSTUVWXYZ- "
     names_ = ["", "A", "Z-", "ADA LOVELACE", "W" * 24, "Z " * 11 + "ZZ", "-Z" * 12] if not seed else []
 
@@ -358,7 +369,8 @@ def codes(seed):
         g.settle()
         ok = g.z("room") == 0 and g.z("state") == 0 and g.big() == logo() and g.small(0) == "WHEN WERE YOU BORN?" \
             and not keep[g.sym["NA_PAL"]] and not keep[g.sym["NA_KEEP"]]
-    out = [(not wrong, f"the code for a phone, 45 times {wrong[:3]}"), (ok, f"and out of it by {how}")]
+    keys = len({t[:3] for t in SAID})
+    out = [(not wrong, f"the code for a phone, 45 times {wrong[:3]}"), (keys * 10 >= len(SAID) * 8, f"{len(SAID)} codes were scrambled {keys} ways"), (ok, f"and out of it by {how}")]
     needs = [g.rom[g.sym["SL_QR"] * 2048 + (g.sym["QrNeed"] & 0x7FF) + i] for i in range(1, 7)]
     out += [(took[k] <= (n - 1) * 64, f"{k} takes {took[k]} cycles at most, and asks for {n * 64}") for k, n in zip(took, needs)]
     g.finish(out)
@@ -391,6 +403,8 @@ def codes_played():
     g.press(fire=True)
     g.frames(20)
     check("a date", [me])
+    check("the same date again", [me])
+    out.append((SAID[-1] != SAID[-2], f"and it is scrambled another way, {SAID[-2]} and {SAID[-1]}"))
     choose(3)
     g.settle()
     g.enter(*them)
@@ -431,19 +445,19 @@ def standard():
     """tools/qr.py against another maker of QR codes, if this computer has it."""
     try:
         import qrcode
-        from qrcode.util import MODE_8BIT_BYTE, MODE_ALPHA_NUM, MODE_NUMBER, QRData
+        from qrcode.util import MODE_8BIT_BYTE, MODE_ALPHA_NUM, QRData
     except ImportError:
         return [(True, "the codes were not compared with the qrcode library's: it is not here")]
     ok, rnd = True, random.Random(1)
     for i in range(60):
         dates = "".join(f"{rnd.randrange(1900, 2100)}{rnd.randrange(1, 13):02d}{rnd.randrange(1, 29):02d}" for _ in range(1 + i % 2))
-        name = "".join(rnd.choice("ABCDEFGHIJKLMNOPQRSTUVWXYZ-+") for _ in range(i % 25))
+        name = "".join(rnd.choice("ABCDEFGHIJKLMNOPQRSTUVWXYZ- ") for _ in range(i % 25))
+        text = qr.message(dates, name, [rnd.randrange(256) for _ in range(3)])
         q = qrcode.QRCode(qr.VERSION, qrcode.constants.ERROR_CORRECT_M, border=0, mask_pattern=qr.MASK)
-        for text, mode in ((qr.SITE, MODE_ALPHA_NUM), ("#", MODE_8BIT_BYTE), (dates, MODE_NUMBER), (name, MODE_ALPHA_NUM)):
-            if text:
-                q.add_data(QRData(text.encode(), mode))
+        for part, mode in ((qr.SITE, MODE_ALPHA_NUM), ("#", MODE_8BIT_BYTE), (text, MODE_ALPHA_NUM)):
+            q.add_data(QRData(part.encode(), mode))
         q.make(fit=False)
-        ok &= [[bool(v) for v in r] for r in q.get_matrix()] == qr.numeron(dates, name)
+        ok &= [[bool(v) for v in r] for r in q.get_matrix()] == qr.numeron(text) and qr.unpack(text) == (dates, name)
     return [(ok, "60 codes from tools/qr.py are the qrcode library's, square for square")]
 
 

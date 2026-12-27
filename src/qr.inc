@@ -27,7 +27,8 @@ QR_DARK  = $80
 ; In the second bank of RAM, after what name_shared.inc keeps there:
 K_SAVE   = 64                   ; the menu's zero page,
 K_LEN    = endt-state+1
-K_MSG    = 128                  ; and the message's bytes
+K_MSG    = 128                  ; the message's bytes,
+K_SYM    = 192                  ; and what they say after the #, a symbol to a byte: 0-35
 
 qec     = zc                    ; the correction bytes; before that, the dates' digits
 qstep   = state                 ; what to do next
@@ -36,7 +37,7 @@ qready  = state+2               ; 1: there is a code to show
 qk      = state+3               ; the byte of the message, or of the code
 qb      = state+4               ; and its bits, as they go
 qd      = state+5               ; the byte of the message to code next
-qn      = state+6               ; how many digits, and then how many letters
+qn      = state+6               ; how many digits, and then how many symbols
 qhere   = step                  ; $FF just arrived
 qsub    = step+1                ; routines that must run while the RAM is in the window
 QSUB_LEN = 32
@@ -55,8 +56,8 @@ QR_CHUNK = 32
 QS_BASE  = 0                    ; copy the empty code,
 QS_KERN  = 1                    ; and the kernel
 QS_DIGIT = 2                    ; the dates' digits,
-QS_BITS  = 3                    ; as bits,
-QS_NAME  = 4                    ; the name's,
+QS_SCR   = 3                    ; scrambled, with the name,
+QS_BITS  = 4                    ; as bits,
 QS_END   = 5                    ; and the end of the message
 QS_CODE  = 6                    ; the bytes, one at a time
 QS_DONE  = 7
@@ -121,8 +122,8 @@ QrNeed  .byte 34, 34, 17, 14, 24, 30, 24        ; turns of the timer, for each q
         lda .lo,y
         pha
         rts
-.lo     .byte <(QrCopy-1), <(QrCopy-1), <(QrDigits-1), <(QrBits-1), <(QrName-1), <(QrEnd-1), <(QrByte-1)
-.hi     .byte >(QrCopy-1), >(QrCopy-1), >(QrDigits-1), >(QrBits-1), >(QrName-1), >(QrEnd-1), >(QrByte-1)
+.lo     .byte <(QrCopy-1), <(QrCopy-1), <(QrDigits-1), <(QrScramble-1), <(QrBits-1), <(QrEnd-1), <(QrByte-1)
+.hi     .byte >(QrCopy-1), >(QrCopy-1), >(QrDigits-1), >(QrScramble-1), >(QrBits-1), >(QrEnd-1), >(QrByte-1)
 
         SUBROUTINE
 QrArrive
@@ -207,11 +208,11 @@ QrCopy  ldx qi
         rts
 .len    .byte QR_N*6, QrKernEnd-QrKern
 
-; The digits, year first: your date, and a friend's if there is one.
+; 0 for your date alone or 1 for a friend's as well, and then the digits, year first.
         SUBROUTINE
 QrDigits
         inc qstep
-        ldx #0
+        ldx #1
         ldy #K_SAVE+day-state
         jsr .date
         ldy #NA_PAL
@@ -219,7 +220,9 @@ QrDigits
         beq .out
         ldy #NA_THEIRS
         jsr .date
-.out    stx qn                  ; how many: 8 or 16
+        lda #1
+.out    sta qec
+        stx qn                  ; how many: 9 or 17
         rts
 .get    stx bk                  ; NamePeek changes X
         jsr NamePeek
@@ -261,120 +264,93 @@ QrDigits
         inx
         rts
 
-; The dates' bits: the message's own mark and how many digits, and then three
-; digits at a time. qi: 0, then 1 and the digits done.
+; Three symbols from the clock at the moment the code was asked for, and then
+; the digits and the letters, scrambled, so the link does not show a name or a
+; birthday to anybody who only sees it. Each is 0 to 35, and has the scrambled
+; one before it and the one three before added, less 36 as often as it goes. The
+; page does the same backwards. One symbol a turn: qi is which.
+        SUBROUTINE
+QrScramble
+        lda qi
+        sec
+        sbc #3
+        bcc .key
+        tay
+        cpy qn
+        bcs .name
+        lda.wy qec,y
+        bcc .add
+.name   sbc qn                  ; a letter: is there a name, has it been added up,
+        sta bi                  ; and does it go on this far?
+        ldy #NA_KEEP
+        jsr NamePeek
+        cmp #0
+        beq .end
+        ldy #NA_DONE
+        jsr NamePeek
+        cmp bi
+        beq .end
+        bcc .end
+        ldy bi                  ; NA_NAME is 0
+        jsr NamePeek            ; 0-25, 26 a dash, 27 a space
+.add    sta bj
+        lda qi
+        clc
+        adc #K_SYM-1
+        tay
+        jsr NamePeek
+        clc
+        adc bj
+        sta bj
+        dey
+        dey
+        jsr NamePeek
+        clc
+        adc bj
+        iny
+        iny
+.put    iny
+.m      cmp #36
+        bcc .in
+        sbc #36
+        bcs .m
+.in     inc qi
+        jmp NamePoke
+.key    lda qi                  ; what the last code left there, the one before, and the clock
+        clc
+        adc #K_SYM-1
+        tay
+        jsr NamePeek
+        sta bj
+        iny
+        jsr NamePeek
+        dey
+        clc
+        adc bj
+        adc frame
+        jmp .put
+.end    lda qi
+        sta qn                  ; how many there are
+        lda #0
+        sta qi
+        inc qstep
+        rts
+
+; The bits: a mark and how many symbols, and then two symbols at a time.
         SUBROUTINE
 QrBits  ldx qi
-        bne .three
+        bne .two
         lda #K_MSG+QR_VAR
         sta qk
         lda #1                  ; it comes out of the top when eight have gone in
         sta qb
-        lda qn                  ; 0001, and the count in ten bits
+        lda qn                  ; 0010, and the count in nine bits
         asl
-        asl
-        sta bi
-        lda #$10
-        sta bj
-        ldy #14
-        inc qi
-        bne QrAdd
-.three  dex
-        lda #0
-        sta bi
-        sta bj
-        cpx qn
-        bcc .d
-        sta qi
-        inc qstep
-        rts
-.d      lda bi                  ; ten times what there is
-        asl
-        rol bj
-        sta bk
-        ldy bj
-        asl
-        rol bj
-        asl
-        rol bj
-        clc
-        adc bk
-        sta bi
-        tya
-        adc bj
-        sta bj
-        lda bi
-        clc
-        adc qec,x
-        sta bi
-        bcc .nc
-        inc bj
-.nc     inx
-        cpx qn
-        bcs .short
-        txa                     ; a third digit?
-        sec
-        sbc qi
-        cmp #2
-        bne .d
-        ldy #10
-        bne .shift
-.short  txa                     ; one, two or three
-        sec
-        sbc qi
-        tay
-        lda .bits,y
-        tay
-.shift  inx
-        stx qi
-        sty bk                  ; the first bit to the top
-        lda #16
-        sec
-        sbc bk
-        tax
-.s      asl bi
-        rol bj
-        dex
-        bne .s
-; QrAdd: Y bits, from the top of bj and bi, to the message.
-QrAdd   asl bi
-        rol bj
-        rol qb
-        bcc .same
-        jsr QrKeep
-        lda #1
-        sta qb
-.same   dey
-        bne QrAdd
-        rts
-.bits   .byte 4, 7, 10
-
-QrKeep  sty bk                  ; a byte of the message is full
-        ldy qk
-        lda qb
-        jsr NamePoke
-        ldy bk
-        inc qk
-        rts
-
-; The name's bits: a mark and how many letters, then two letters at a time.
-        SUBROUTINE
-QrName  ldx qi
-        bne .two
-        ldy #NA_KEEP            ; is there a name, and has it been added up?
-        jsr NamePeek
-        cmp #0
-        beq .none
-        ldy #NA_DONE
-        jsr NamePeek
-        cmp #0
-        beq .none
-        sta qn
-        asl                     ; 0010, and the count in nine bits
         asl
         asl
         sta bi
         lda #$20
+        adc #0
         sta bj
         ldy #13
         inc qi
@@ -384,18 +360,18 @@ QrName  ldx qi
         bcs .none
         txa
         tay
-        jsr .letter
+        jsr .symbol
         sta bi
         lda #0
         sta bj
         inc qi
         inc qi
-        ldy qi                  ; 1, the letter after and one more: is there a second?
+        ldy qi                  ; 1, the symbol after and one more: is there a second?
         dey
         dey
         cpy qn
         bcs .one
-        jsr .letter
+        jsr .symbol
         ldx bi                  ; 45 times the first, and the second
         sta bi
         beq .shift
@@ -414,26 +390,40 @@ QrName  ldx qi
         rol bj
         dex
         bne .s
-        beq QrAdd2
-.one    lda bi                  ; or six bits for one letter
+        beq QrAdd
+.one    lda bi                  ; or six bits for one
         asl
         asl
         sta bj
         lda #0
         sta bi
         ldy #6
-QrAdd2  jmp QrAdd
+        bne QrAdd
 .none   inc qstep
         rts
-.letter jsr NamePeek            ; 0-25, 26 a dash, 27 a space, which goes as a +
-        cmp #26
-        bcc .l
-        beq .dash
-        lda #40
+.symbol tya
+        clc
+        adc #K_SYM
+        tay
+        jmp NamePeek
+; QrAdd: Y bits, from the top of bj and bi, to the message.
+QrAdd   asl bi
+        rol bj
+        rol qb
+        bcc .same
+        jsr QrKeep
+        lda #1
+        sta qb
+.same   dey
+        bne QrAdd
         rts
-.dash   lda #41
-        rts
-.l      adc #10
+
+QrKeep  sty bk                  ; a byte of the message is full
+        ldy qk
+        lda qb
+        jsr NamePoke
+        ldy bk
+        inc qk
         rts
 
 ; The end of the message: four noughts, on to a whole byte, and then filler.
