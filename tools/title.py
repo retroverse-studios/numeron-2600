@@ -17,7 +17,7 @@ EYE_ROWS = (31, 34)                     # first and last row of the eyes
 BALL_ROWS = (43, 52)                    # and of the ball's number
 COIN_ROWS = (61, 67)                    # and of the coin slot
 COINS = ("slot", "flat", "turned", "edge")
-SAY = ("FIRE: DROP A COIN", "COME CLOSER, FRIEND", "FIRE: DROP A COIN", "I KNOW YOUR NUMBER", "THANK YOU")
+SAY = ("FIRE: DROP A COIN", "COME CLOSER, FRIEND", "DOWN:HOW IT WORKS", "FIRE: DROP A COIN", "I KNOW YOUR NUMBER", "THANK YOU")
 NAME = "NUMERON"
 # The colour of each two rows of the booth, 20-41, and then the ball's rainbow.
 BOOTH = [0x84, 0x86, 0x88, 0x88, 0x0E, 0x0C, 0x0C, 0x0E, 0x0C, 0x0A]

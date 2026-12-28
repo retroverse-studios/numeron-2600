@@ -1,6 +1,6 @@
 # NUMERON: the manual
 
-A numerology toy for the Atari 2600, for one person or a roomful. Drop a coin, enter a birth date, and a tin fortune teller adds you up. This manual is for version 1.2.
+A numerology toy for the Atari 2600, for one person or a roomful. Drop a coin, enter a birth date, and a tin fortune teller adds you up. This manual is for version 1.3.
 
 The sums are real and you can check them on paper. The meanings come from an old tradition, and there is no scientific evidence that numerology works. Nothing here predicts anything. It is a game. Please do not choose a house, a doctor or a spouse with it.
 
@@ -22,6 +22,13 @@ Then the machine asks when you were born.
 | Fire | Go on. On the year, the sums begin |
 
 Years run from 1900 to 2099. The month is a word, so nobody has to ask whether the day comes first.
+
+**In a hurry?** Push down on the title screen. One page says what you do, what the cartridge does with it, and what the answer is for. Push down again and it draws a QR code. Point a phone at it, and this manual opens there. Fire goes back.
+
+<div class="pair">
+<img src="site/img/m-how.png" alt="WHAT YOU DO in yellow, WHAT IT DOES in blue and WHAT IT IS FOR in green, with two lines under each">
+<img src="site/img/m-manual.png" alt="A QR code in dark blue on white, filling the screen">
+</div>
 
 ## Watch the sums
 
@@ -137,6 +144,7 @@ The page has a button, See the full reading, that opens the same reading in the 
 | --- | --- |
 | Fire | Go on, or take the choice. On a page of a fortune, go back |
 | Fire held for a second | Go back: from a name or a friend to your menu, and from your own sums or menu to the date |
+| Down, on the title | Shows how it works, on one page. Down again: a code that opens this manual on a phone |
 | RESET or SELECT | Back to the date. On the title, they drop the coin |
 | Nothing at all, for two minutes | The fortune teller comes back for the next person |
 

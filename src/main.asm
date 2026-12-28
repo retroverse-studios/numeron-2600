@@ -26,6 +26,9 @@ SL_QR           = 15            ; room 6: the QR code,
 SL_QRPATH       = 16            ; and where its bits go
 SL_RWORDS       = 17            ; the menus' and the reading's lines, and the kit's table of rooms
 ROOMTAB_SLICE   = SL_RWORDS
+SL_HOW          = 18            ; room 7: how it works, on one page
+ROOM_HOW        = 7
+HOW_BACK        = 0             ; where it goes back to: the first room, which shows the title
 
 KIT_SCANLINES   = 1             ; a picture that does not flicker
 KIT_NO_MULTIPLY = 1
@@ -106,6 +109,11 @@ ZPEND
         include "rwords.inc"
         include "cart_rooms.inc"
         ECHO "slice 17, more words:", [$F800 - *]d, "bytes free"
+
+        org SL_HOW * $800
+        rorg $F000
+        include "how.inc"
+        ECHO "slice 18, how it works:", [$F800 - *]d, "bytes free"
 
         SUBROUTINE              ; the kit's local labels start afresh
         include "kit_fixed.inc"

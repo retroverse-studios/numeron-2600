@@ -6,13 +6,13 @@ A numerology toy for the **Atari 2600**. Enter a birth date and a name, watch th
 
 The sums are real. The meaning belongs to the tradition, and there is no scientific evidence that numerology works. It is for fun, and nothing here predicts anything.
 
-**Status, 2026-12-27:** version 1.2. A tin fortune teller takes your coin. The cartridge asks for a birth date, adds the digits up on screen, gives the Life Path number, and tells your fortune: three cards of two pages for each number, in two voices. It can match you with a friend. It can also add up your name, letter by letter, tell a fortune from that, and compare five old systems. Then it can send the whole report to a phone with a QR code.
+**Status, 2026-12-28:** version 1.3. A tin fortune teller takes your coin. The cartridge asks for a birth date, adds the digits up on screen, gives the Life Path number, and tells your fortune: three cards of two pages for each number, in two voices. It can match you with a friend. It can also add up your name, letter by letter, tell a fortune from that, and compare five old systems. Then it can send the whole report to a phone with a QR code.
 
 ## Play it
 
 [`downloads/numeron.bin`](downloads/numeron.bin) is a 64K cartridge of type 3E: `stella -bs 3E downloads/numeron.bin`. [`downloads/numeron-1.0-32k.bin`](downloads/numeron-1.0-32k.bin) is version 1.0, which is 32K and has everything but the code for a phone.
 
-- **The title.** Fire drops a coin in the slot. Leave the cartridge alone for two minutes and the fortune teller comes back for the next person.
+- **The title.** Fire drops a coin in the slot. Down shows how it works, on one page, and down again draws a QR code that opens the manual on a phone. Leave the cartridge alone for two minutes and the fortune teller comes back for the next person.
 - **The date.** Up and down change the day, the month or the year; hold to go faster. Left and right move between them. Fire goes on.
 - **The sums.** They play by themselves. Fire hurries them. Fire held for a second goes back to the date, as RESET and SELECT do.
 - **The answer.** Fire opens a menu: up and down choose, fire takes the choice. Tell my fortune, tell me straight, numbers in my name, match with a friend, see the sums again, someone else's turn, which goes back to the title and a new coin, or send to my phone. Four show at a time, and arrows show where there are more.

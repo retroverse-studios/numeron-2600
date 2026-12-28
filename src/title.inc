@@ -78,7 +78,13 @@ TiInput lda tmode
 .out    rts
 ; Waiting: a new number each second, new eyes twice a second, and new words
 ; every two seconds.
-.wait   inc endt
+.wait   lda joyNew              ; down: how it works
+        and #$20
+        beq .stay
+        lda #ROOM_HOW
+        sta nextroom
+        rts
+.stay   inc endt
         lda endt
         and #$1F
         bne .out

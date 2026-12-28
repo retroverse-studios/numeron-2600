@@ -72,6 +72,7 @@ Michael would like more than one voice. The dry one was built 2026-12-22, build 
 7. A second voice, dry. Built 2026-12-22, build 0.8.
 8. Manual, box, labels and web page. Made 2026-12-22. Build 0.8 became version 1.0 the same day, with no change to the program.
 9. The code for a phone, and the report page. Built 2026-12-24, version 1.1. The cartridge went from 32K to 64K for it. The dates and the name are scrambled in the link since version 1.2: three symbols from the clock go first, and each one after has the scrambled one before it and the one three before added, going round at 36. It keeps a link from being read at a glance, and is not a lock.
+10. A page about how it works, behind down on the title, the same in every Fortune Machine, with a QR code behind it for the manual. Built 2026-12-28, version 1.3.
 
 ASTRON would reuse the date entry, the bands and the reading screen: see `ideas/astron-2600.md` in the studio folder.
 

@@ -772,10 +772,10 @@ def mash(seed):
         for on, n in ((k, rnd.choice([1, 1, 2, 3, 5, 30, 70])), ({}, rnd.choice([1, 2, 4, 10, 40, 150]))):
             for _ in range(n):
                 g.frame(**on)
-                dark = 0 if g.z("iris") else dark + 1
+                dark = 0 if g.z("iris") or g.z("room") == 7 else dark + 1      # how it works has a picture of its own
                 most = max(most, dark)
         rooms.add(g.z("room"))
-    out = [(most < 200 and rooms <= set(range(7)), f"random buttons {seed}: {g.n} frames, in rooms {sorted(rooms)}, never dark for more than {most}")]
+    out = [(most < 200 and rooms <= set(range(8)), f"random buttons {seed}: {g.n} frames, in rooms {sorted(rooms)}, never dark for more than {most}")]
     g.finish(out)
     return out
 

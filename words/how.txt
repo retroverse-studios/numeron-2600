@@ -1,0 +1,13 @@
+# The page behind DOWN on the title. A blank line ends a part: its first line is the heading.
+# All the Fortune Machines have the same three headings, in the same colours.
+WHAT YOU DO
+TELL IT THE DAY THAT YOU
+WERE BORN.
+
+WHAT IT DOES
+IT ADDS THE DIGITS, UNTIL
+A SMALL NUMBER IS LEFT.
+
+WHAT IT IS FOR
+A NUMBER IS A CHARACTER.
+IS THIS ONE LIKE YOU?

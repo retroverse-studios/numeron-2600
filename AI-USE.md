@@ -4,7 +4,7 @@ Some people in the Atari 2600 scene would rather not play or support work made w
 
 ## Where the project is
 
-Version 1.2, made on 2026-12-27: the title screen, the date, the sums, the Life Path number, a menu, the fortunes in two voices, two people compared, the numbers in a name, and a QR code that opens the report on a phone. There is a manual, a box, cartridge labels and a web page.
+Version 1.3, made on 2026-12-28: the title screen, a page about how it works, the date, the sums, the Life Path number, a menu, the fortunes in two voices, two people compared, the numbers in a name, and a QR code that opens the report on a phone. There is a manual, a box, cartridge labels and a web page.
 
 ## What generative AI models did
 
@@ -24,7 +24,7 @@ More than one model may be used as the work goes on.
 
 ## What I did
 
-I brought the idea of numerology and astrology cartridges, from our apps NUMERON and ASTRON. I suggested the rows of colour, as in our *Many Worlds*, and two cartridges. I agreed to the plan in the brief. I asked for the readings a page at a time, a choice of systems and a comparison of two people, and I chose the voice of a fairground fortune machine. The title screen, with a carnival fortune teller and a coin to drop, was my idea. I asked for a manual with some background on numerology, a box and labels, and chose to keep the name. I asked whether a report could be got out of the cartridge, and said what the page should do with one: save it, list the others, delete them, and make an archive.
+I brought the idea of numerology and astrology cartridges, from our apps NUMERON and ASTRON. I suggested the rows of colour, as in our *Many Worlds*, and two cartridges. I agreed to the plan in the brief. I asked for the readings a page at a time, a choice of systems and a comparison of two people, and I chose the voice of a fairground fortune machine. The title screen, with a carnival fortune teller and a coin to drop, was my idea. I asked for a manual with some background on numerology, a box and labels, and chose to keep the name. I asked whether a report could be got out of the cartridge, and said what the page should do with one: save it, list the others, delete them, and make an archive. I asked for a page about how it works in every Fortune Machine, the same in each, with a colour for each part, and for a code there that opens the manual on a phone.
 
 I am a long-time watcher of the 2600 scene who makes things with AI. I am not an expert on this machine.
 
@@ -43,6 +43,7 @@ Numerology itself, which is an old tradition with many authors. The picture's me
 - `make test` drives the cartridge with the joystick in a model of the console's processor. It enters 21 dates, watches the sums to the end, and compares the steps and the giant number on screen with a Python copy of the rules. It reads every page of every fortune off the screen, and compares the title screen dot for dot. It types 20 names with the joystick, which between them read all 38 pages for names, and checks the keyboard, the piles, the sums and the five systems. It matches all 66 pairs of numbers and checks the sum, the waves and both pages of each. It also checks every way back to your own menu and date, that the title returns after two minutes, that pressing buttons at random breaks nothing, and that every frame is 262 lines.
 - `make test` also makes the code for a phone for over 130 dates, friends and names, and checks every square of it. It compares the web page's report with the Python on 2,000 made-up people: the sums, the words, the pairs and the names. It checks saving, deleting and archives too. It checks that the console, the Python and the page scramble a link in the same way. The codes are compared with those of a separate QR library, and pictures of the screen were read by two programs that read such codes.
 - `make test-app` compares that Python copy with the NUMERON app's own code for every day from 1900 to 2099, and for about 20,000 made-up names in all five systems.
+- `tests/test_how.py` goes to the page about how it works and back 18 times, and compares it with its words, dot by dot and colour by colour. It compares the code for the manual square by square, and a program that reads QR codes reads it.
 
 Mistakes may remain. If you find one, please [open an issue](https://github.com/retroverse-studios/numeron-2600/issues) or send a pull request.
 

@@ -146,3 +146,10 @@ Michael tried the QR code and it worked. He asked for a quiet link from the repo
 - A switch to turn the code off was thought about too. The code is only drawn when somebody asks for it, so there is nothing to turn off.
 - Nobody had the cartridge yet, so links from version 1.1 are not read any more.
 - The page takes the reading out of the address bar, and the lettering comes from this site now, not from Google.
+
+**Version 1.3 (2026-12-28): how it works.** Michael asked for a short page on how it works in every Fortune Machine, all alike, with a colour for each part. ESPERON had it first. Down on the title opens it: what you do in yellow, what it does in blue, what it is for in green.
+
+- The cartridge only ever said which button to press. It never said what the machine was doing, or what to do with the answer.
+- The first try brought the fortune teller back in pieces, eyes and a coin slot in the dark, because the title has to be entered through the program's first room. The test had not looked at the title afterwards. It does now.
+- The words on the counter have room for 20 letters, and an M or a W counts as two. DOWN: HOW IT WORKS was one too many, so it has no space after the colon.
+- **The manual, on your phone.** Michael asked if the page could have a code for the manual, for somebody at an emulator with a phone beside them. Down again draws it. The address never changes, so the finished squares are in the cartridge and the console works nothing out.
