@@ -281,31 +281,35 @@ NmColours
         bpl .z
         lda #0
         sta zc+Z_UND
-        lda #$0C
-        sta zc+Z_HEAD
-        lda #$1C
+        lda #$0E                ; white, but yellow for what the stick does
         sta zc+Z_MID
-        lda #$08
+        ldx head
+        cpx #N_HOW
+        bne .w
+        lda #$1C
+.w      sta zc+Z_HEAD
+        ldx nmode
+        ldy NLines,x
         ldx #3
-.l      sta zc+Z_LINE,x
+.l      lda NInk,y
+        sta zc+Z_LINE,x
+        dey
         dex
         bpl .l
-        ldx nmode
-        lda NLine1,x
-        sta zc+Z_LINE
-        cpx #3
+        lda nmode
+        cmp #3
         bne .out
         ldx nsel
         lda frame
         and #$10
-        beq .dim
-        lda #$1E
-        bne .s
-.dim    lda #$1A
-.s      sta zc+Z_LINE,x
+        lsr
+        lsr
+        ora #$1A                ; or $1E
+        sta zc+Z_LINE,x
 .out    rts
 
-NLine1  .byte $1C, $0E, $08, $08, $1C
+NLines  .byte 5, 3, 3, 9, 3     ; where each screen's four lines end in these:
+NInk    .byte $0E, $0E, $0E, $1C, $1C, $1C, $08, $08, $08, $08
 
 ; ---------------------------------------------------------------- drawing, a piece at a time
         SUBROUTINE

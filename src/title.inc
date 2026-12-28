@@ -223,6 +223,9 @@ TiColours
         sta zc+Z_HEAD,x
         dex
         bpl .lit
+        ldx tsay                ; the words: white, or yellow for what fire does
+        lda TiInk,x
+        sta zc+Z_HEAD+5
         lda frame               ; the lamps blink
         and #$10
         beq .out

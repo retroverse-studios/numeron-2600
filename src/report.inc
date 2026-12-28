@@ -154,9 +154,7 @@ Leave   sta state
 .set    stx rsel
         lda rl
         ora #$1E
-        sta rl
-        lda #0
-        sta rlh
+        jsr Redraw
         lda #SFX_MOVE
         jmp Play0
 .choose ldx rsel
@@ -295,7 +293,11 @@ Turnover
 .put
         lda rl
         ora #1
-        sta rl
+; Redraw: the lines in A, from their left halves. Another line may be half
+; drawn already, and its other half is not this one's.
+Redraw  sta rl
+        lda #0
+        sta rlh
 .out    rts
 
 ; MainHead: the top line's own words.
@@ -442,8 +444,12 @@ RpColours
         bpl .z
         lda #0
         sta zc+Z_UND
-        lda #$0C
-        sta zc+Z_HEAD
+        lda #$0E                ; white, but yellow for what the stick and fire do: the last two of the words
+        ldx head
+        cpx #R_HOW
+        bcc .w
+        lda #$1C
+.w      sta zc+Z_HEAD
         lda #$08
         ldx #3
 .l      sta zc+Z_LINE,x
@@ -451,7 +457,7 @@ RpColours
         bpl .l
         lda rmode
         bne .read
-        lda #$1C
+        lda #$0E
         sta zc+Z_MID
         jsr Above
         lda rsel
@@ -460,16 +466,18 @@ RpColours
         tax
         lda frame
         and #$10
-        beq .dim
-        lda #$1E
-        bne .s
-.dim    lda #$1A
-.s      sta zc+Z_LINE,x
+        lsr
+        lsr
+        ora #$1A                ; or $1E
+        sta zc+Z_LINE,x
         rts
 .read   lda CardHue,y
         ora #$0C
         sta zc+Z_MID
         sta zc+Z_LINE+1
+        lda #$1C
+        sta zc+Z_LINE+2
+        sta zc+Z_LINE+3
         rts
 
 ; Above: how many of the menu's choices are off the top, in bi. X is kept.
@@ -482,7 +490,7 @@ Above   lda rsel
 .a      sta bi
         rts
 
-CardHue .byte $10, $90, $50, $C0, $10, $40, $90 ; gold, blue, purple, green; gold, red, blue
+CardHue .byte $20, $90, $50, $C0, $20, $40, $90 ; gold, blue, purple, green; gold, red, blue
 RpLum   .byte $0E, $0E, $0E, $0C, $0C, $0C, $0E, $0E, $0E, $0C, $0C, $0C, $0E, $0E, $0E, $0C, $0C, $0C
 
 ; ---------------------------------------------------------------- drawing, a piece at a time

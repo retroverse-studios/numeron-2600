@@ -483,10 +483,13 @@ MtColours
         bpl .z
         lda #0
         sta zc+Z_UND
-        lda #$0C
-        sta zc+Z_HEAD
-        lda #$1C
+        lda #$0E                ; white, but yellow for what the stick does
         sta zc+Z_MID
+        ldx mtop
+        cpx #R_HOW
+        bne .w
+        lda #$1C
+.w      sta zc+Z_HEAD
         lda #$08
         ldx #3
 .l      sta zc+Z_LINE,x
@@ -500,15 +503,14 @@ MtColours
         ldx msel
         lda frame
         and #$10
-        beq .dim
-        lda #$1E
-        bne .s
-.dim    lda #$1A
-.s      sta zc+Z_LINE+1,x
+        lsr
+        lsr
+        ora #$1A                ; or $1E
+        sta zc+Z_LINE+1,x
 .out    rts
 
 Glow    .byte $46, $48, $4A, $48
-VerdictCol .byte $1E, $4A, $CA
+VerdictCol .byte $0E, $4A, $CA
 MtGrad  .byte $04, $04, $06, $06, $08, $08, $0A, $0C, $0E, $0E, $0C, $0A, $08, $08, $06, $06, $04, $04
 
 ; Verdict: Y = 0 if the two numbers are the same, 1 if they clash by

@@ -31,7 +31,8 @@ OPEN    = 9
 M_BLANK = 10                    ; the middle line's letters: tools/data.py's MED_ORDER
 M_PLUS  = 11
 M_EQ    = 12
-C_IDLE  = $08
+C_TELLS = $0E                   ; small words: white tells you something, and yellow is about the stick and fire.
+C_DOES  = $1C                   ; tools/ink.py has the rule
 
 LINE_TICKS = TEXT_TICKS + 4     ; half a small line
 CHAIN_TICKS = 42                ; the chain
@@ -703,9 +704,13 @@ Colours lda iris
 .put    sta zc+Z_BIG,x
         dex
         bpl .z
-        lda #$0C
-        sta zc+Z_HEAD
-        lda state
+        lda #C_DOES
+        ldx head
+        cpx #W_HAGAIN
+        beq .h
+        lda #C_TELLS
+.h      sta zc+Z_HEAD
+        ldx state               ; while the date is asked for, A is C_TELLS
         beq .date
         lda #0
         sta zc+Z_UND
@@ -714,33 +719,29 @@ Colours lda iris
         sta zc+Z_MID
         ldx #3
 .l      lda Hue,x
-        cpx part
-        beq .now
         ora #$08
+        cpx part
         bne .p
-.now    ora #$0C
+        ora #$04
 .p      sta zc+Z_LINE,x
         dex
         bpl .l
         rts
-.date   lda #$0E
-        sta zc+Z_MID
+.date   sta zc+Z_MID
         lda frame
         and #$10
-        beq .on
-        lda #$06
-        bne .m
-.on     lda #$1E
+        beq .m
+        lda #C_DOES
 .m      sta zc+Z_UND
         ldx #3
-        lda #C_IDLE
+        lda #C_DOES
 .i      sta zc+Z_LINE,x
         dex
         bpl .i
         rts
 
 Grad    .byte $04, $04, $06, $06, $08, $08, $0A, $0C, $0E, $0E, $0C, $0A, $08, $08, $06, $06, $04, $04
-Hue     .byte $30, $C0, $90, $10 ; the day, the month, the year, all together
+Hue     .byte $30, $C0, $90, $00 ; the day, the month, the year, all together
 
 ; ---------------------------------------------------------------- drawing, a piece at a time
 ; LineUnit: half of the lowest small line that dl asks for.

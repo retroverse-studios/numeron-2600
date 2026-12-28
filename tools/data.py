@@ -15,6 +15,7 @@ import math, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from font import G as SMALL, cells  # noqa: E402
+from ink import ink  # noqa: E402
 from dry import DRY  # noqa: E402
 from fortune import CARDS, NUMBERS, pack, pages, wrap  # noqa: E402
 from names import name_pages  # noqa: E402
@@ -111,13 +112,14 @@ RWORDS = [("NONE", ""), ("CHOOSE", "WHAT NEXT?"),
           ("MENU1", "TELL MY FORTUNE"), ("MENU2", "TELL ME STRAIGHT"), ("MENU3", "NUMBERS IN MY NAME"),
           ("MENU4", "MATCH WITH A FRIEND"), ("MENU5", "SEE THE SUMS AGAIN"), ("MENU6", "SOMEONE ELSE'S TURN"), ("MENU7", "SEND TO MY PHONE"),
           ("PAIR", "THE TWO OF YOU"), ("MADD", "YOU AND YOUR FRIEND"),
-          ("MTOP1", "BEHOLD! THE NUMBER FOR"), ("MTOP2", "GOLD YOU, BLUE FRIEND"), ("HOW", "UP, DOWN, THEN FIRE"),
           ("SAME", "TWO OF A KIND!"), ("CLASH", "THESE NUMBERS CLASH"), ("NEITHER", "NO CLASH HERE"),
           ("MMENU1", "TELL OUR FORTUNE"), ("MMENU2", "ANOTHER FRIEND"), ("MMENU3", "BACK TO ME"),
           ("PAGE1", "PAGE 1 OF 2"), ("PAGE2", "PAGE 2 OF 2"), ("HELP1", "UP, DOWN  TURN PAGE"), ("HELP2", "LEFT, RIGHT  NEXT CARD"),
-          ("BACK", "FIRE: GO BACK"), ("NAME", "WHAT YOUR NAME SAYS"),
+          ("NAME", "WHAT YOUR NAME SAYS"),
           ("NPAGE1", "PAGE 1 OF 3"), ("NPAGE2", "PAGE 2 OF 3"), ("NPAGE3", "PAGE 3 OF 3"),
-          ("NUM", "YOUR NUMBER IS 1")] + [(f"NUM{n}", f"YOUR NUMBER IS {n}") for n in NUMBERS[1:]]
+          ("NUM", "YOUR NUMBER IS 1")] + [(f"NUM{n}", f"YOUR NUMBER IS {n}") for n in NUMBERS[1:]] + [
+          ("MTOP1", "BEHOLD! THE NUMBER FOR"), ("MTOP2", "GOLD YOU, BLUE FRIEND"),
+          ("HOW", "UP, DOWN, THEN FIRE"), ("BACK", "FIRE: GO BACK")]          # from HOW on, the top line is yellow
 
 
 def logo():
@@ -326,6 +328,7 @@ def title_pic(out):
         f.write("TiBooth\n")
         bytes_(f, title.BOOTH)
         table_(f, "Say", [f"Says+{i * 20}" for i in range(len(title.SAY))])
+        f.write("TiInk   .byte " + ", ".join(f"${ink(t):02X}" for t in title.SAY) + "\n")
         f.write(f"SAY_FIRE = 0\nSAY_THANKS = {len(title.SAY) - 1}\nSays\n")
         for text in title.SAY:
             t = cells(text)

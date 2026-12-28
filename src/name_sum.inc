@@ -18,7 +18,7 @@ SumCol  lda nmode
         rts
 
 NGrad   .byte $04, $04, $06, $06, $08, $08, $0A, $0C, $0E, $0E, $0C, $0A, $08, $08, $06, $06, $04, $04
-NSysCol .byte $1C, $1C, $1C, $3A, $3A, $3A, $5A, $5A, $5A, $9A, $9A, $9A, $CA, $CA, $CA, $0C, $0C, $0C
+NSysCol .byte $4A, $4A, $4A, $2A, $2A, $2A, $5A, $5A, $5A, $9A, $9A, $9A, $CA, $CA, $CA, $0C, $0C, $0C
 
 ; SumDraw: half a line of the systems.
         SUBROUTINE

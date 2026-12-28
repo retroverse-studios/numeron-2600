@@ -153,3 +153,8 @@ Michael tried the QR code and it worked. He asked for a quiet link from the repo
 - The first try brought the fortune teller back in pieces, eyes and a coin slot in the dark, because the title has to be entered through the program's first room. The test had not looked at the title afterwards. It does now.
 - The words on the counter have room for 20 letters, and an M or a W counts as two. DOWN: HOW IT WORKS was one too many, so it has no space after the colon.
 - **The manual, on your phone.** Michael asked if the page could have a code for the manual, for somebody at an emulator with a phone beside them. Down again draws it. The address never changes, so the finished squares are in the cartridge and the console works nothing out.
+
+**White tells, yellow does, 2026-12-28.** Michael asked if the two lines of words could follow a standard: white for information, yellow for the stick and fire. There was none. So all five Fortune Machines have one rule now, in `tools/ink.py`, and one test for it.
+
+- The help was grey, and the fortune was the yellow of a button. Now the help is yellow, LIGHT is a darker gold, and the names and answers in large letters are white. The first slice had no bytes left. Shorter code for the blinking lines and the four sums paid for it.
+- The new test found an older fault. If the top line changed over while a line of the menu was half drawn, the left half of the old heading stayed there for two seconds: UP, DOWN,NEXT? A line that is asked for now starts again from its left half.

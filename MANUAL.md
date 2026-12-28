@@ -23,6 +23,8 @@ Then the machine asks when you were born.
 
 Years run from 1900 to 2099. The month is a word, so nobody has to ask whether the day comes first.
 
+**The colours of the words.** White tells you something. Yellow is something to do with the stick or fire. In a list, the line you are on is yellow and the others are grey. Each part of the sums, and each card of the reading, has a colour of its own.
+
 **In a hurry?** Push down on the title screen. One page says what you do, what the cartridge does with it, and what the answer is for. Push down again and it draws a QR code. Point a phone at it, and this manual opens there. Fire goes back.
 
 <div class="pair">
