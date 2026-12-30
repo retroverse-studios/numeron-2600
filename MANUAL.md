@@ -2,7 +2,7 @@
 
 A numerology toy for the Atari 2600, for one person or a roomful. Drop a coin, enter a birth date, and a tin fortune teller adds you up. This manual is for version 1.3.
 
-The sums are real and you can check them on paper. The meanings come from an old tradition, and there is no scientific evidence that numerology works. Nothing here predicts anything. It is a game. Please do not choose a house, a doctor or a spouse with it.
+**It is for fun.** The sums are real and you can check them on paper. The meanings come from an old tradition, and there is no scientific evidence that numerology works. Nothing here predicts anything. Please do not choose a house, a doctor or a spouse with it.
 
 ## Drop a coin
 
